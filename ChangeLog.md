@@ -1,6 +1,9 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
+## Version 3.0.2
+* Fix contact synchronization, which stopped with a crash in 3.0.0 and 3.0.1 (address books with e.g. a phone number couldn't be read).
+
 ## Version 3.0.1
 * Update the Etebase library to UniFFI 0.33, still supporting Android 6.0 and newer.
 * Update the Android build tools (Gradle 9.9.2, Android Gradle Plugin 9.5.2).

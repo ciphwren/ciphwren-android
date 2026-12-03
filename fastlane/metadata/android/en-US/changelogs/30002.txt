@@ -1,0 +1,1 @@
+Fixes contact sync, which crashed in 3.0.0 and 3.0.1.
