@@ -1,0 +1,2 @@
+Updated Etebase library (UniFFI 0.33); still supports Android 6.0+.
+Updated build tools.

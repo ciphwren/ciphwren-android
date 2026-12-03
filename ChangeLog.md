@@ -1,6 +1,10 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
+## Version 3.0.1
+* Update the Etebase library to UniFFI 0.33, still supporting Android 6.0 and newer.
+* Update the Android build tools (Gradle 9.9.2, Android Gradle Plugin 9.5.2).
+
 ## Version 3.0.0
 * Renamed to Ciphwren, a separate app (`com.ciphwren.android`, with its own account type): an EteSync install doesn't update to it, so add the accounts again in Ciphwren, then remove them from EteSync.
 * New look in the Ciphwren brand colours, with a light and a dark theme: Settings → Theme (Auto follows the system's dark theme). New launcher icon, with a themed icon on Android 13+, and a splash screen with the Ciphwren mark on Android 12+ that follows the chosen theme.
