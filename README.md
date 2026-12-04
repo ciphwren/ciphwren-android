@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nikossvnk/ciphwren-android/releases"><strong>Download for Android</strong></a>
+  <a href="https://github.com/ciphwren/ciphwren-android/releases"><strong>Download for Android</strong></a>
   &nbsp;·&nbsp;
   <a href="#screenshots">Screenshots</a>
   &nbsp;·&nbsp;
@@ -19,7 +19,7 @@
 > **This is an independent fork** of [EteSync for Android](https://github.com/etesync/android), the
 > original project of the EteSync authors, and is not affiliated with or supported by EteSync. It's a
 > separate app (`com.ciphwren.android`): an EteSync install doesn't update to it, and its accounts
-> are added again in it. The APKs are on the [releases page](https://github.com/nikossvnk/ciphwren-android/releases).
+> are added again in it. The APKs are on the [releases page](https://github.com/ciphwren/ciphwren-android/releases).
 
 # Screenshots
 
@@ -35,7 +35,7 @@ Select an image to view it at full size.
 
 # Overview
 
-Please report bugs and questions on the [issue tracker](https://github.com/nikossvnk/ciphwren-android/issues).
+Please report bugs and questions on the [issue tracker](https://github.com/ciphwren/ciphwren-android/issues).
 
 The app has no default server: enter the URL of your Etebase server when you log
 in or sign up. Links (including the server's account dashboard) open in your
@@ -64,7 +64,7 @@ Plugin 9.5.0, Kotlin 2.4.21, and Java 17 bytecode. Install Android SDK Platform
 The app targets Android 16 (API 36).
 
 ```sh
-git clone --recurse-submodules https://github.com/nikossvnk/ciphwren-android.git
+git clone --recurse-submodules https://github.com/ciphwren/ciphwren-android.git
 cd ciphwren-android
 sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;30.0.16248370"
 ./gradlew assembleDebug
