@@ -30,14 +30,6 @@ class EtebaseLocalCache private constructor(context: Context, username: String) 
         return fsCache.loadStoken()
     }
 
-    fun collectionSaveStoken(colUid: String, stoken: String) {
-        fsCache.collectionSaveStoken(colUid, stoken)
-    }
-
-    fun collectionLoadStoken(colUid: String): String? {
-        return fsCache.collectionLoadStoken(colUid)
-    }
-
     fun collectionList(colMgr: CollectionManager, withDeleted: Boolean = false): List<CachedCollection> {
         return fsCache.collectionList(colMgr).mapNotNull {
             if (withDeleted || !it.isDeleted()) {

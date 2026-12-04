@@ -38,6 +38,7 @@ class LocalAddressBook(
         val USER_DATA_MAIN_ACCOUNT_NAME = "real_account_name"
         val USER_DATA_URL = "url"
         const val USER_DATA_READ_ONLY = "read_only"
+        const val USER_DATA_STOKEN = "stoken"
 
         fun create(context: Context, provider: ContentProviderClient, mainAccount: Account, cachedCollection: CachedCollection): LocalAddressBook {
             val col = cachedCollection.col
@@ -142,6 +143,10 @@ class LocalAddressBook(
         get() = AccountManager.get(context).getUserData(account, USER_DATA_URL)
                 ?: throw IllegalStateException("Address book has no URL")
         set(url) = AccountManager.get(context).setUserData(account, USER_DATA_URL, url)
+
+    override var stoken: String?
+        get() = AccountManager.get(context).getUserData(account, USER_DATA_STOKEN)
+        set(value) = AccountManager.get(context).setUserData(account, USER_DATA_STOKEN, value)
 
     override var readOnly: Boolean
         get() = AccountManager.get(context).getUserData(account, USER_DATA_READ_ONLY) != null
