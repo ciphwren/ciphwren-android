@@ -1,6 +1,9 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
+## Version 3.0.3
+* Fix task lists, calendars and address books that were made again on the phone (e.g. after installing another tasks app) getting only the items changed since then: each now downloads everything it doesn't have. The first synchronization after this update downloads every collection once.
+
 ## Version 3.0.2
 * Fix contact synchronization, which stopped with a crash in 3.0.0 and 3.0.1 (address books with e.g. a phone number couldn't be read).
 

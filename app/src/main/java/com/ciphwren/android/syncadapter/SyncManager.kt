@@ -106,9 +106,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             prepareFetch()
 
             var itemList: ItemListResponse?
-            var stoken = synchronized(etebaseLocalCache) {
-                etebaseLocalCache.collectionLoadStoken(cachedCollection.col.uid())
-            }
+            var stoken = localCollection!!.stoken
             // Push local changes
             var chunkPushItems: List<Item>
             do {
@@ -150,9 +148,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
 
                 stoken = itemList.stoken
                 if (stoken != null) {
-                    synchronized(etebaseLocalCache) {
-                        etebaseLocalCache.collectionSaveStoken(cachedCollection.col.uid(), stoken)
-                    }
+                    localCollection!!.stoken = stoken
                 }
             } while (!itemList!!.done)
 

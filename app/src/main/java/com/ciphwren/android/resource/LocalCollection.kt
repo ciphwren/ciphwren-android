@@ -11,6 +11,10 @@ package com.ciphwren.android.resource
 interface LocalCollection<out T: LocalResource<*>> {
     val url: String?
 
+    /** How far this local collection has fetched from the server, kept with the collection itself:
+     * a task list in another tasks app, or a calendar made again, has to start from the beginning. */
+    var stoken: String?
+
     fun findDeleted(): List<T>
     fun findDirty(limit: Int? = null): List<T>
     fun findWithoutFileName(): List<T>

@@ -61,6 +61,14 @@ class LocalTaskList private constructor(
     override val url: String?
         get() = syncId
 
+    override var stoken: String?
+        get() = provider.client.query(taskListSyncUri(), arrayOf(TaskLists.SYNC1), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+        set(value) {
+            update(ContentValues(1).apply { put(TaskLists.SYNC1, value) })
+        }
+
     fun update(cachedCollection: CachedCollection, updateColor: Boolean) =
             update(valuesFromCachedCollection(cachedCollection, updateColor))
 

@@ -73,8 +73,8 @@ android {
         minSdk = 23
         targetSdk = 36
 
-        versionCode = 30002
-        versionName = "3.0.2"
+        versionCode = 30003
+        versionName = "3.0.3"
 
         buildConfigField("boolean", "customCerts", "true")
 

@@ -47,7 +47,7 @@ class LocalCalendar private constructor(
             }
         }
 
-        val COLUMN_CTAG = Calendars.CAL_SYNC1
+        val COLUMN_STOKEN = Calendars.CAL_SYNC1
 
         fun create(account: Account, provider: ContentProviderClient, cachedCollection: CachedCollection): Uri {
             val values = valuesFromCachedCollection(cachedCollection, true)
@@ -94,6 +94,14 @@ class LocalCalendar private constructor(
 
     override val url: String?
         get() = name
+
+    override var stoken: String?
+        get() = provider.query(syncAdapterURI(ContentUris.withAppendedId(Calendars.CONTENT_URI, id)), arrayOf(COLUMN_STOKEN), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+        set(value) {
+            update(ContentValues(1).apply { put(COLUMN_STOKEN, value) })
+        }
 
     fun update(cachedCollection: CachedCollection, updateColor: Boolean) =
             update(valuesFromCachedCollection(cachedCollection, updateColor))

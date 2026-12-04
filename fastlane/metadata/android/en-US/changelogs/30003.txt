@@ -1,0 +1,1 @@
+Fixes task lists, calendars and address books made again on the phone (e.g. in another tasks app) missing older items. The first sync after the update downloads everything once.
