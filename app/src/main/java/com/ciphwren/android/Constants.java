@@ -27,7 +27,7 @@ public class Constants {
             NOTIFICATION_PERMISSIONS = 20,
             NOTIFICATION_ETESYNC1_UNSUPPORTED = 21;
 
-    public static final Uri sourceCodeUri = Uri.parse("https://github.com/nikossvnk/ciphwren-android");
+    public static final Uri sourceCodeUri = Uri.parse("https://github.com/ciphwren/ciphwren-android");
     public static final Uri reportIssueUri = sourceCodeUri.buildUpon().appendEncodedPath("issues").build();
     public static final String PRODID_BASE = "-//Ciphwren//" + BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME;
 
