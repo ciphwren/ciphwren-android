@@ -100,6 +100,10 @@ class LocalTaskList private constructor(
     override fun findByFilename(filename: String): LocalTask?
             = queryTasks(Tasks._SYNC_ID + " =? ", arrayOf(filename)).firstOrNull()
 
+    override fun deleteDuplicates() = deleteDuplicateRows(provider.client, tasksSyncUri(),
+            Tasks._ID, Tasks._SYNC_ID, Tasks._DIRTY, Tasks._DELETED,
+            "${Tasks.LIST_ID}=?", arrayOf(id.toString()))
+
     override fun count(): Long {
         try {
             val cursor = provider.client.query(

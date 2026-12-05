@@ -282,6 +282,15 @@ class LocalAddressBook(
         }
     }
 
+    override fun deleteDuplicates(): Int {
+        val ofAccount = "${RawContacts.ACCOUNT_NAME}=? AND ${RawContacts.ACCOUNT_TYPE}=?"
+        val accountArgs = arrayOf(account.name, account.type)
+        return deleteDuplicateRows(provider!!, rawContactsSyncUri(),
+                RawContacts._ID, AndroidContact.COLUMN_FILENAME, RawContacts.DIRTY, RawContacts.DELETED, ofAccount, accountArgs) +
+            deleteDuplicateRows(provider!!, groupsSyncUri(),
+                Groups._ID, AndroidGroup.COLUMN_FILENAME, Groups.DIRTY, Groups.DELETED, ofAccount, accountArgs)
+    }
+
     fun findGroupById(id: Long): LocalGroup =
             queryGroups("${Groups._ID}=?", arrayOf(id.toString())).firstOrNull()
                     ?: throw FileNotFoundException()
