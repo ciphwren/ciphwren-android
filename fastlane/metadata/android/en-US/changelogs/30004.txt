@@ -1,0 +1,1 @@
+Fixes contacts (and sometimes events or tasks) showing twice after adding an account; copies already on the phone are removed at the next sync.

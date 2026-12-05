@@ -23,6 +23,8 @@ interface LocalCollection<out T: LocalResource<*>> {
     fun findByUid(uid: String): T?
     fun findByFilename(filename: String): T?
 
+    /** Deletes the copies of items that are here more than once; see [deleteDuplicateRows]. */
+    fun deleteDuplicates(): Int
 
     fun count(): Long
 }

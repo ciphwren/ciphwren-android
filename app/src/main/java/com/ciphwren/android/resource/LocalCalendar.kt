@@ -140,6 +140,10 @@ class LocalCalendar private constructor(
     override fun findByFilename(filename: String): LocalEvent?
         = queryEvents(Events._SYNC_ID + " =? ", arrayOf(filename)).firstOrNull()
 
+    override fun deleteDuplicates() = deleteDuplicateRows(provider, eventsSyncURI(),
+            Events._ID, Events._SYNC_ID, Events.DIRTY, Events.DELETED,
+            "${Events.CALENDAR_ID}=? AND ${Events.ORIGINAL_ID} IS NULL", arrayOf(id.toString()))
+
     fun processDirtyExceptions() {
         // process deleted exceptions
         Logger.log.info("Processing deleted exceptions")

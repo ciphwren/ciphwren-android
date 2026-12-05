@@ -58,7 +58,12 @@ abstract class SyncAdapterService : Service() {
             notificationManager.cancel()
 
             try {
-                onPerformSyncDo(account, extras, authority, provider, syncResult)
+                // Android can start a second sync of the same account and authority while one runs (e.g.
+                // just after an address book is made): run them one after the other, as two at once
+                // both add the items they download
+                synchronized(syncLock(account, authority)) {
+                    onPerformSyncDo(account, extras, authority, provider, syncResult)
+                }
             } catch (e: SecurityException) {
                 // Shouldn't be needed - not sure why it doesn't fail
                 onSecurityException(account, extras, authority, syncResult)
@@ -227,5 +232,12 @@ abstract class SyncAdapterService : Service() {
 
     companion object {
         var collectionLastFetchMap = HashMap<String, Long>()
+
+        private val syncLocks = HashMap<Pair<Account, String>, Any>()
+
+        /** The lock that syncs of [account] and [authority] hold while they run. */
+        private fun syncLock(account: Account, authority: String) = synchronized(syncLocks) {
+            syncLocks.getOrPut(Pair(account, authority)) { Any() }
+        }
     }
 }

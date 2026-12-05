@@ -1,6 +1,9 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
+## Version 3.0.4
+* Fix contacts (and sometimes events or tasks) showing twice after adding an account: two synchronizations of the same address book could run at once. Copies already on the phone are removed at the next synchronization, keeping one with your changes.
+
 ## Version 3.0.3
 * Fix task lists, calendars and address books that were made again on the phone (e.g. after installing another tasks app) getting only the items changed since then: each now downloads everything it doesn't have. The first synchronization after this update downloads every collection once.
 

@@ -105,6 +105,10 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             Logger.log.info("Sync phase: " + context.getString(syncPhase))
             prepareFetch()
 
+            val duplicates = localCollection!!.deleteDuplicates()
+            if (duplicates > 0)
+                Logger.log.info("Deleted $duplicates duplicate local copies of items")
+
             var itemList: ItemListResponse?
             var stoken = localCollection!!.stoken
             // Push local changes
