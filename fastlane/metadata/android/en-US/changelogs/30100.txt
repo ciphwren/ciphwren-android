@@ -1,0 +1,1 @@
+Logs in to the hosted Ciphwren server by default; to use your own Etebase server, tap "Show advanced settings" and enter its URL. Signing up with the hosted server opens the signup page on ciphwren.com. The menu links the website and its FAQ again, and "Forgot password?" opens the matching FAQ entry.

@@ -1,7 +1,7 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
-## Unreleased
+## Version 3.1.0
 * Log in to the hosted Ciphwren server without typing a server. To use your own Etebase server, tap "Show advanced settings" at login or signup and enter its URL. "Sign Up" with the hosted server opens its signup page in the browser; with your own server it creates the account in the app as before.
 * The menu links the website (Website) and its FAQ again; "Forgot password?" at login and "FAQ" in the dialog for removing a member open the matching FAQ entries. About shows the website next to the source code.
 
