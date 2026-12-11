@@ -333,4 +333,7 @@
     <string name="create">Erstellen</string>
     <string name="address_books_authority_title">Adressbücher</string>
     <string name="account_title_address_book">Ciphwren Adressbuch</string>
+    <string name="login_toggle_advanced">Erweiterte Einstellungen anzeigen</string>
+    <string name="navigation_drawer_faq">FAQ</string>
+    <string name="login_forgot_password">Passwort vergessen?</string>
 </resources>

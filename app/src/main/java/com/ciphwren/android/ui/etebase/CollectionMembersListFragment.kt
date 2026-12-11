@@ -1,6 +1,7 @@
 package com.ciphwren.android.ui.etebase
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +20,7 @@ import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.CollectionMember
 import com.etebase.client.FetchOptions
 import com.ciphwren.android.CachedCollection
+import com.ciphwren.android.Constants
 import com.ciphwren.android.R
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +95,9 @@ class CollectionMembersListFragment : ListFragment(), AdapterView.OnItemClickLis
                 .setIcon(R.drawable.ic_info_dark)
                 .setTitle(R.string.collection_members_remove_title)
                 .setMessage(getString(R.string.collection_members_remove, member.username))
+                .setNeutralButton(R.string.navigation_drawer_faq) { _, _ ->
+                    startActivity(Intent(Intent.ACTION_VIEW, Constants.revokeAccessUri))
+                }
                 .setPositiveButton(android.R.string.yes) { dialog, which ->
                     membersModel.removeMember(model.value!!, collectionModel.value!!, member.username)
                 }

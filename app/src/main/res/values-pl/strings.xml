@@ -361,4 +361,7 @@
     <string name="retry">Ponów</string>
     <string name="skip">Pomiń</string>
     <string name="create">Utwórz</string>
+    <string name="login_toggle_advanced">Pokaż ustawienia zaawansowane</string>
+    <string name="navigation_drawer_faq">FAQ</string>
+    <string name="login_forgot_password">Zapomniałeś hasła?</string>
 </resources>

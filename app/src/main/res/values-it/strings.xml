@@ -117,4 +117,5 @@
     <string name="view_collection_edit">Modifica</string>
     <string name="view_collection_members">Gestisci membri</string>
     <string name="delete_collection_confirm_warning">Questa raccolta (%s) e tutti i suoi dati verranno rimossi dal server.</string>
+    <string name="navigation_drawer_faq">Domande Frequenti</string>
 </resources>

@@ -134,7 +134,7 @@ class AboutActivity : BaseActivity() {
     companion object {
 
         private val components = arrayOf(ComponentInfo(
-                App.appName, BuildConfig.VERSION_NAME, Constants.sourceCodeUri.toString(),
+                App.appName, BuildConfig.VERSION_NAME, "${Constants.websiteUri}\n${Constants.sourceCodeUri}",
                 "Tom Hacohen",
                 R.string.about_license_info_no_warranty, "gpl-3.0-standalone.html"
         ), ComponentInfo(

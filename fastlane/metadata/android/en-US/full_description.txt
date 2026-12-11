@@ -1,6 +1,6 @@
 Secure, end-to-end encrypted, and privacy respecting sync for your contacts, calendars, and tasks (using Tasks.org and OpenTasks). For notes, please use the Ciphwren Notes application.
 
-In order to use this application you need an Etebase account, either with a hosting provider or on your own instance (free and open source).
+In order to use this application you need an account on the Ciphwren service (https://www.ciphwren.com/) or on your own Etebase server (free and open source).
 
 Easy to Use
 ===========

@@ -31,11 +31,9 @@ import com.etebase.client.EtebaseException
 import com.etebase.client.InternalException
 import com.etebase.client.User
 import com.etebase.client.createClient
-import com.ciphwren.android.BuildConfig
 import com.ciphwren.android.HttpClient
 import com.ciphwren.android.R
 import com.ciphwren.android.ui.setup.*
-import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,7 +49,7 @@ class SignupFragment : Fragment() {
     internal lateinit var editPassword: TextInputLayout
 
     internal var initialServer: String? = null
-    internal lateinit var server: TextInputEditText
+    internal lateinit var serverSettings: ServerSettings
 
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -60,23 +58,27 @@ class SignupFragment : Fragment() {
         editUserName = v.findViewById(R.id.user_name)
         editEmail = v.findViewById(R.id.email)
         editPassword = v.findViewById(R.id.url_password)
-        server = v.findViewById(R.id.server)
+        serverSettings = ServerSettings(v)
 
         if (savedInstanceState == null) {
             editUserName.editText?.setText(initialUsername ?: "")
             editPassword.editText?.setText(initialPassword ?: "")
-            server.setText(initialServer ?: BuildConfig.DEBUG_REMOTE_URL ?: "")
+            serverSettings.setInitial(initialServer)
         }
 
         val login = v.findViewById<Button>(R.id.login)
         login.setOnClickListener {
             parentFragmentManager.commit {
-                replace(android.R.id.content, LoginCredentialsFragment.newInstance(editUserName.editText?.text.toString(), editPassword.editText?.text.toString(), server.text.toString()))
+                replace(android.R.id.content, LoginCredentialsFragment.newInstance(editUserName.editText?.text.toString(), editPassword.editText?.text.toString(), serverSettings.customServer))
             }
         }
 
         val createAccount = v.findViewById<Button>(R.id.create_account)
         createAccount.setOnClickListener {
+            if (serverSettings.customServer.isEmpty()) {
+                openHostedSignup()
+                return@setOnClickListener
+            }
             val credentials = validateData()
             if (credentials != null) {
                 SignupDoFragment.newInstance(credentials).show(parentFragmentManager, null)
@@ -84,6 +86,17 @@ class SignupFragment : Fragment() {
         }
 
         return v
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        serverSettings.onViewStateRestored(savedInstanceState)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (::serverSettings.isInitialized)
+            serverSettings.onSaveInstanceState(outState)
     }
 
     protected fun validateData(): SignupCredentials? {
@@ -114,7 +127,7 @@ class SignupFragment : Fragment() {
             editPassword.error = null
         }
 
-        val uri = parseServerUrl(server)
+        val uri = serverSettings.parse()
 
         return if (valid && uri != null) SignupCredentials(uri, userName, email, password) else null
     }

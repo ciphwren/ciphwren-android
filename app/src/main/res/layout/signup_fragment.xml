@@ -74,17 +74,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/login_encryption_check_password"/>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/server"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/login_custom_server"
-                    android:inputType="textUri"/>
-            </com.google.android.material.textfield.TextInputLayout>
+            <include layout="@layout/login_server_settings"/>
 
         </LinearLayout>
     </ScrollView>

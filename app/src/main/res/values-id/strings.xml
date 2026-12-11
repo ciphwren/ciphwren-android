@@ -328,4 +328,7 @@
     <string name="account_show_fingerprint">Tampilkan sidik jari</string>
     <string name="account_delete">Hapus akun</string>
     <string name="navigation_drawer_subtitle">Adaptor Sinkronisasi Aman</string>
+    <string name="login_toggle_advanced">Tampilkan setelan lanjut</string>
+    <string name="navigation_drawer_faq">FAQ</string>
+    <string name="login_forgot_password">Lupa kata sandi?</string>
 </resources>

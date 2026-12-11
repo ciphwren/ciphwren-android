@@ -118,4 +118,5 @@
     <string name="sync_error">Chyba při %s</string>
     <string name="sync_error_http_dav">Chyba serveru při %s</string>
     <string name="sync_error_local_storage">Chyba databáze při %s</string>
+    <string name="navigation_drawer_faq">FAQ</string>
 </resources>

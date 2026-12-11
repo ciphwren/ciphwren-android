@@ -105,4 +105,5 @@
     <string name="sync_error">Fejl under %s</string>
     <string name="sync_error_http_dav">Serverfejl under %s</string>
     <string name="sync_error_local_storage">Databasefejl under %s</string>
+    <string name="navigation_drawer_faq">FAQ</string>
 </resources>

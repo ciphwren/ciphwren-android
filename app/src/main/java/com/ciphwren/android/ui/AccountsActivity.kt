@@ -127,7 +127,9 @@ class AccountsActivity : BaseActivity(), NavigationView.OnNavigationItemSelected
         when (item.itemId) {
             R.id.nav_about -> startActivity(Intent(this, AboutActivity::class.java))
             R.id.nav_app_settings -> startActivity(Intent(this, AppSettingsActivity::class.java))
-            R.id.nav_website, R.id.nav_guide -> startActivity(Intent(Intent.ACTION_VIEW, Constants.sourceCodeUri))
+            R.id.nav_website -> startActivity(Intent(Intent.ACTION_VIEW, Constants.websiteUri))
+            R.id.nav_faq -> startActivity(Intent(Intent.ACTION_VIEW, Constants.faqUri))
+            R.id.nav_guide -> startActivity(Intent(Intent.ACTION_VIEW, Constants.sourceCodeUri))
             R.id.nav_report_issue, R.id.nav_contact -> startActivity(Intent(Intent.ACTION_VIEW, Constants.reportIssueUri))
         }
 

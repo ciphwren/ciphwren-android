@@ -118,4 +118,5 @@
     <string name="sync_error">Error al %s</string>
     <string name="sync_error_http_dav">Error de servidor al %s</string>
     <string name="sync_error_local_storage">Error de base de datos al %s</string>
+    <string name="navigation_drawer_faq">Preguntas frequentes</string>
 </resources>

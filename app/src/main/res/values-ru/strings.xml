@@ -84,4 +84,5 @@
     <string name="account_wizard_collections_title">Добро пожаловать в Ciphwren!</string>
     <string name="accounts_missing_permissions">Отсутствующие разрешения: %s</string>
     <string name="accounts_showcase_add">Для использования Ciphwren необходимо добавить аккаунт. Нажмите здесь, чтобы добавить один...</string>
+    <string name="navigation_drawer_faq">FAQ</string>
 </resources>

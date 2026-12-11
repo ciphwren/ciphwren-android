@@ -42,6 +42,6 @@ class LoginActivity : BaseActivity() {
     }
 
     fun showHelp(item: MenuItem) {
-        startActivity(Intent(Intent.ACTION_VIEW, Constants.sourceCodeUri))
+        startActivity(Intent(Intent.ACTION_VIEW, Constants.faqUri))
     }
 }
