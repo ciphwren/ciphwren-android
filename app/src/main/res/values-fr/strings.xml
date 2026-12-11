@@ -177,4 +177,5 @@
     <string name="retry">Réessayer</string>
     <string name="skip">Passer</string>
     <string name="create">Créer</string>
+    <string name="navigation_drawer_faq">FAQ</string>
 </resources>

@@ -100,7 +100,8 @@ android {
     buildTypes {
         debug {
             /*
-             * To prefill the server URL on the login and signup screens (for example when developing),
+             * To prefill the server URL under advanced settings on the login and signup screens instead
+             * of using the hosted server (for example when developing),
              * create file gradle.properties in ~/.gradle/ with this content:
              *
              * appDebugRemoteUrl="http://localserver:8080/"

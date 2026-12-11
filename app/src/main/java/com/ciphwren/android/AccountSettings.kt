@@ -30,7 +30,7 @@ constructor(internal val context: Context, internal val account: Account) {
 
     // authentication settings
 
-    /** The account's Etebase server. There is no default server, so an account without one is invalid. */
+    /** The account's Etebase server, stored when the account is added; an account without one is invalid. */
     val uri: URI
         @Throws(InvalidAccountException::class)
         get() {

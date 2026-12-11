@@ -4,7 +4,7 @@
 
 <p align="center">
   End-to-end encrypted sync for your contacts, calendars and tasks on Android.<br />
-  Works with an Etebase server you run yourself.
+  Works with the hosted <a href="https://www.ciphwren.com/">Ciphwren</a> service or an Etebase server you run yourself.
 </p>
 
 <p align="center">
@@ -37,9 +37,13 @@ Select an image to view it at full size.
 
 Please report bugs and questions on the [issue tracker](https://github.com/ciphwren/ciphwren-android/issues).
 
-The app has no default server: enter the URL of your Etebase server when you log
-in or sign up. Links (including the server's account dashboard) open in your
-browser.
+The app logs in to the hosted Ciphwren server (`https://api.ciphwren.com/`) by
+default; create an account for it at <https://app.ciphwren.com/signup> ("Sign Up"
+in the app opens that page). To use your own Etebase server, tap "Show advanced
+settings" at login and enter its URL; "Sign Up" then creates the account on that
+server in the app. Questions: see the [FAQ](https://www.ciphwren.com/faq) and the
+[website](https://www.ciphwren.com/). Links (including the server's account
+dashboard) open in your browser.
 
 Ciphwren is licensed under the [GPLv3 License](LICENSE).
 

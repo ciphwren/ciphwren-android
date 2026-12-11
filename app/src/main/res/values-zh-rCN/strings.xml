@@ -117,4 +117,5 @@
     <string name="sync_error">%s时错误</string>
     <string name="sync_error_http_dav">%s时服务器错误</string>
     <string name="sync_error_local_storage">%s时数据库错误</string>
+    <string name="navigation_drawer_faq">常见问题</string>
 </resources>

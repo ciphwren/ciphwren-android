@@ -118,4 +118,5 @@
     <string name="sync_error">Hiba az alábbi művelet közben: %s</string>
     <string name="sync_error_http_dav">Szerver oldali hiba az alábbi művelet közben: %s</string>
     <string name="sync_error_local_storage">Adatbázishiba az alábbi művelet közben: %s</string>
+    <string name="navigation_drawer_faq">GYIK</string>
 </resources>

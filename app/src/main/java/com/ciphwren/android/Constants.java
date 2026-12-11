@@ -29,6 +29,15 @@ public class Constants {
 
     public static final Uri sourceCodeUri = Uri.parse("https://github.com/ciphwren/ciphwren-android");
     public static final Uri reportIssueUri = sourceCodeUri.buildUpon().appendEncodedPath("issues").build();
+
+    /** The hosted Etebase server, used when no server is set under advanced settings at login. */
+    public static final String defaultServerUrl = "https://api.ciphwren.com/";
+    /** Signup for the hosted server: its API refuses signups from the app. */
+    public static final Uri signupUri = Uri.parse("https://app.ciphwren.com/signup");
+    public static final Uri websiteUri = Uri.parse("https://www.ciphwren.com/");
+    public static final Uri faqUri = websiteUri.buildUpon().appendEncodedPath("faq").build();
+    public static final Uri forgotPasswordUri = faqUri.buildUpon().encodedFragment("forgot-password").build();
+    public static final Uri revokeAccessUri = faqUri.buildUpon().encodedFragment("revoke-access").build();
     public static final String PRODID_BASE = "-//Ciphwren//" + BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME;
 
     public static final int DEFAULT_SYNC_INTERVAL = 4 * 3600;  // 4 hours
