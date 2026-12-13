@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Naming check: no links to EteSync's hosted services (etesync.com, etebase.com and subdomains).
 # EteSync is allowed only as attribution. Exceptions: .names-allow ("path:regex" per line, # comments).
 cd "$(git rev-parse --show-toplevel)" || exit 2
