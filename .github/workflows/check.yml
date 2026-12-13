@@ -27,6 +27,9 @@ jobs:
           # Calendar/contact/certificate libraries and the Rust-backed Etebase client.
           submodules: recursive
 
+      - name: Naming check
+        run: sh scripts/check-names.sh
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
