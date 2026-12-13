@@ -5,7 +5,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 2
 pattern='(^|[^a-z0-9.-])([a-z0-9-]+\.)*(etesync|etebase)\.com'
 hits=$(git ls-files -z -s | tr '\0' '\n' | awk '$1 != "160000" { sub(/^[^\t]*\t/, ""); print }' | while IFS= read -r f; do
   case "$f" in
-    ChangeLog*|*/ChangeLog*|CHANGELOG*|*/CHANGELOG*|LICENSE*|*/LICENSE*|*.lock|package-lock.json|*/package-lock.json|*/changelogs/*|changelogs/*) continue ;;
+    ChangeLog*|*/ChangeLog*|CHANGELOG*|*/CHANGELOG*|LICENSE*|*/LICENSE*|*.lock|package-lock.json|*/package-lock.json|*/changelogs/*|changelogs/*|scripts/check-names.sh) continue ;;
   esac
   [ -f "$f" ] || continue
   grep -nIiE "$pattern" -- "$f" 2>/dev/null | while IFS= read -r l; do
