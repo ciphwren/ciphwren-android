@@ -52,6 +52,7 @@
     <!-- AboutActivity -->
     <string name="about_license_terms">License terms</string>
     <string name="about_license_info_no_warranty">This program comes with ABSOLUTELY NO WARRANTY. It is free software, and you are welcome to redistribute it under certain conditions.</string>
+    <string name="about_license_info_eff_wordlist">Ciphwren shows security fingerprints as words from the EFF large wordlist, used under the Creative Commons Attribution 3.0 United States license (CC BY 3.0 US).</string>
 
     <!-- global settings -->
     <string name="logging_davdroid_file_logging">Ciphwren file logging is ON</string>
@@ -183,12 +184,18 @@
     <string name="collection_members_add_success">Invitation sent. User will be added once the invitation has been accepted.</string>
     <string name="trust_fingerprint_title">Verify security fingerprint</string>
     <string name="trust_fingerprint_body">Verify %s\'s security fingerprint to ensure the encryption is secure.</string>
+    <string name="fingerprint_words_explanation">Read these words to each other. They must match exactly.</string>
+    <string name="fingerprint_words_copy">Copy words</string>
+    <string name="fingerprint_words_clip_label">Security fingerprint words</string>
+    <string name="fingerprint_words_copied">Words copied</string>
+    <string name="fingerprint_digits_label">The same fingerprint as digits (shown by the web and desktop apps):</string>
+    <string name="fingerprint_error">Could not load the security fingerprint</string>
+    <string name="collection_members_send_invitation">Send invitation</string>
     <string name="collection_members_error_user_not_found">User (%s) not found</string>
     <string name="collection_members_removing">Removing member</string>
     <string name="collection_members_remove_error">Error removing member</string>
     <string name="collection_members_remove_title">Remove member</string>
     <string name="collection_members_remove">Would you like to revoke %s\'s access?\nPlease be advised that a malicious user would potentially be able to retain access to encryption keys. Please refer to the FAQ for more information.</string>
-    <string name="collection_members_remove_admin">Removing access to admins is currently not supported.</string>
     <string name="collection_members_no_access">Only admins are allowed to manage collection memberships. Would you like to leave the collection?</string>
     <string name="collection_members_leave">Leave</string>
 
@@ -196,7 +203,8 @@
     <string name="invitations_title">Invitations</string>
     <string name="invitations_loading">Loading invitations...</string>
     <string name="invitations_list_empty">No invitations</string>
-    <string name="invitations_accept_reject_dialog">Would you like to accept or reject the invitation?</string>
+    <string name="invitations_accept_reject_dialog_sender">Invitation from %1$s. Accept it only if these words match the ones %1$s reads to you.</string>
+    <string name="invitations_unknown_sender">an unknown user</string>
     <string name="invitations_accept">Accept</string>
     <string name="invitations_reject">Reject</string>
 

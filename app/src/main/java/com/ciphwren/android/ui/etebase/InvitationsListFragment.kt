@@ -18,9 +18,9 @@ import androidx.lifecycle.ViewModel
 import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.FetchOptions
 import com.etebase.client.SignedInvitation
-import com.etebase.client.prettyFingerprint
 import com.ciphwren.android.R
 import com.ciphwren.android.syncadapter.requestSync
+import com.ciphwren.android.ui.inflateFingerprintView
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -78,10 +78,9 @@ class InvitationsListFragment : ListFragment(), AdapterView.OnItemClickListener 
 
     override fun onItemClick(parent: AdapterView<*>, view_: View, position: Int, id: Long) {
         val invitation = listAdapter?.getItem(position) as SignedInvitation
-        val fingerprint = prettyFingerprint(invitation.senderPubkey())
-        val view = layoutInflater.inflate(R.layout.invitation_alert_dialog, null)
-        view.findViewById<TextView>(R.id.body).text = getString(R.string.invitations_accept_reject_dialog)
-        view.findViewById<TextView>(R.id.fingerprint).text = fingerprint
+        val view = inflateFingerprintView(requireContext(), invitation.senderPubkey(),
+                getString(R.string.invitations_accept_reject_dialog_sender,
+                        invitation.senderUsername() ?: getString(R.string.invitations_unknown_sender)))
 
         AlertDialog.Builder(requireContext())
                 .setTitle(R.string.invitations_title)

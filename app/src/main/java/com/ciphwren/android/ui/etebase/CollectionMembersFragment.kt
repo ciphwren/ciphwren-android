@@ -16,13 +16,13 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.EtebaseException
-import com.etebase.client.prettyFingerprint
 import com.ciphwren.android.CachedCollection
 import com.ciphwren.android.Constants
 import com.ciphwren.android.R
 import com.ciphwren.android.resource.LocalCalendar
 import com.ciphwren.android.syncadapter.requestSync
 import com.ciphwren.android.ui.BaseActivity
+import com.ciphwren.android.ui.inflateFingerprintView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -158,14 +158,12 @@ class AddMemberFragment : DialogFragment() {
         when (state) {
             AddMemberViewModel.State.LOADING, AddMemberViewModel.State.INVITING -> Unit
             AddMemberViewModel.State.CONFIRM -> {
-                val view = LayoutInflater.from(requireContext()).inflate(R.layout.fingerprint_alertdialog, null)
-                view.findViewById<TextView>(R.id.body).text = getString(R.string.trust_fingerprint_body, username)
-                view.findViewById<TextView>(R.id.fingerprint).text = prettyFingerprint(model.pubkey!!)
+                val view = inflateFingerprintView(requireContext(), model.pubkey!!, getString(R.string.trust_fingerprint_body, username))
                 prompt = AlertDialog.Builder(requireContext())
                     .setIcon(R.drawable.ic_fingerprint_dark)
                     .setTitle(R.string.trust_fingerprint_title)
                     .setView(view)
-                    .setPositiveButton(android.R.string.ok) { _, _ -> model.invite() }
+                    .setPositiveButton(R.string.collection_members_send_invitation) { _, _ -> model.invite() }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> dismiss() }
                     .setOnCancelListener { dismiss() }
                     .show()

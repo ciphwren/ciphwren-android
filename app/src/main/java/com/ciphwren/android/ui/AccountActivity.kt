@@ -36,7 +36,6 @@ import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.CollectionManager
 import com.etebase.client.EtebaseException
 import com.etebase.client.InternalException
-import com.etebase.client.prettyFingerprint
 import com.ciphwren.android.*
 import com.ciphwren.android.Constants.*
 import com.ciphwren.android.log.Logger
@@ -78,17 +77,31 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
         startActivity(CollectionActivity.newIntent(this@AccountActivity, account, info.uid))
     }
 
-    private val formattedFingerprint: String?
-        get() {
-            try {
-                val etebase = EtebaseLocalCache.getEtebase(this, HttpClient.sharedClient, settings)
-                val invitationManager = etebase.invitationManager()
-                return prettyFingerprint(invitationManager.pubkey())
-            } catch (e: Exception) {
-                e.printStackTrace()
-                return e.localizedMessage
+    private fun showFingerprint() {
+        val context = this
+        lifecycleScope.launch {
+            val pubkey = try {
+                withContext(Dispatchers.IO) {
+                    EtebaseLocalCache.getEtebase(context, HttpClient.sharedClient, settings).invitationManager().pubkey()
+                }
+            } catch (e: EtebaseException) {
+                Logger.log.log(Level.WARNING, "Couldn't load own public key", e)
+                AlertDialog.Builder(context)
+                        .setIcon(R.drawable.ic_error_dark)
+                        .setTitle(R.string.fingerprint_error)
+                        .setMessage(e.localizedMessage)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> }
+                        .show()
+                return@launch
             }
+            AlertDialog.Builder(context)
+                    .setIcon(R.drawable.ic_fingerprint_dark)
+                    .setTitle(R.string.show_fingperprint_title)
+                    .setView(inflateFingerprintView(context, pubkey, null))
+                    .setPositiveButton(android.R.string.ok) { _, _ -> }
+                    .show()
         }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -182,17 +195,7 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
                     .setNegativeButton(android.R.string.no, null)
                     .setPositiveButton(android.R.string.yes) { _, _ -> deleteAccount() }
                     .show()
-            R.id.show_fingerprint -> {
-                val view = layoutInflater.inflate(R.layout.fingerprint_alertdialog, null)
-                view.findViewById<View>(R.id.body).visibility = View.GONE
-                (view.findViewById<View>(R.id.fingerprint) as TextView).text = formattedFingerprint
-                val dialog = AlertDialog.Builder(this@AccountActivity)
-                        .setIcon(R.drawable.ic_fingerprint_dark)
-                        .setTitle(R.string.show_fingperprint_title)
-                        .setView(view)
-                        .setPositiveButton(android.R.string.yes) { _, _ -> }.create()
-                dialog.show()
-            }
+            R.id.show_fingerprint -> showFingerprint()
             R.id.invitations -> {
                 val intent = InvitationsActivity.newIntent(this, account)
                 startActivity(intent)

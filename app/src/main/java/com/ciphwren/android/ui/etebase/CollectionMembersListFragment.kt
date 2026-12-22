@@ -18,16 +18,21 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.CollectionMember
+import com.etebase.client.EtebaseException
 import com.etebase.client.FetchOptions
 import com.ciphwren.android.CachedCollection
 import com.ciphwren.android.Constants
 import com.ciphwren.android.R
+import com.ciphwren.android.log.Logger
+import com.ciphwren.android.ui.inflateFingerprintView
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.*
+import java.util.logging.Level
 
 class CollectionMembersListFragment : ListFragment(), AdapterView.OnItemClickListener {
     private val model: AccountViewModel by activityViewModels()
@@ -81,16 +86,40 @@ class CollectionMembersListFragment : ListFragment(), AdapterView.OnItemClickLis
 
     override fun onItemClick(parent: AdapterView<*>, view: View, position: Int, id: Long) {
         val member = listAdapter?.getItem(position) as CollectionMember
+        val accountHolder = model.value ?: return
 
-        if (member.accessLevel == CollectionAccessLevel.ADMIN) {
-            AlertDialog.Builder(requireActivity())
-                    .setIcon(R.drawable.ic_error_dark)
-                    .setTitle(R.string.collection_members_remove_title)
-                    .setMessage(R.string.collection_members_remove_admin)
-                    .setNegativeButton(android.R.string.ok) { _, _ -> }.show()
-            return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val pubkey = try {
+                withContext(Dispatchers.IO) {
+                    accountHolder.etebase.invitationManager().fetchUserProfile(member.username).pubkey
+                }
+            } catch (e: EtebaseException) {
+                Logger.log.log(Level.WARNING, "Couldn't fetch the profile of a collection member", e)
+                AlertDialog.Builder(requireActivity())
+                        .setIcon(R.drawable.ic_error_dark)
+                        .setTitle(R.string.fingerprint_error)
+                        .setMessage(e.localizedMessage)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> }
+                        .show()
+                return@launch
+            }
+            showMemberFingerprint(member, pubkey)
         }
+    }
 
+    private fun showMemberFingerprint(member: CollectionMember, pubkey: ByteArray) {
+        val dialog = AlertDialog.Builder(requireActivity())
+                .setIcon(R.drawable.ic_fingerprint_dark)
+                .setTitle(R.string.trust_fingerprint_title)
+                .setView(inflateFingerprintView(requireContext(), pubkey, getString(R.string.trust_fingerprint_body, member.username)))
+                .setPositiveButton(android.R.string.ok) { _, _ -> }
+        // Removing admins is not supported.
+        if (member.accessLevel != CollectionAccessLevel.ADMIN)
+            dialog.setNegativeButton(R.string.collection_members_remove_title) { _, _ -> confirmRemove(member) }
+        dialog.show()
+    }
+
+    private fun confirmRemove(member: CollectionMember) {
         AlertDialog.Builder(requireActivity())
                 .setIcon(R.drawable.ic_info_dark)
                 .setTitle(R.string.collection_members_remove_title)
