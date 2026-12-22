@@ -214,7 +214,6 @@
     <string name="change_encryption_password_are_you_sure">Yakin ingin melanjutkan? Proses ini tidak dapat dihentikan setengah jalan atau dibatalkan, dan mungkin agak lama untuk diselesaikan.</string>
     <string name="change_encryption_password_new_password">Kata Sandi Enkripsi Baru</string>
     <string name="show_fingperprint_title">Sidik jari saya</string>
-    <string name="account_tasks_not_showing">* Tidak menyinkronkan tugas (instal penyedia)</string>
     <string name="sync_phase_prepare_local">Menyiapkan entri lokal</string>
     <string name="loading">Memuat...</string>
     <string name="trust_certificate_unknown_certificate_found">Ciphwren menemukan sertifikat yang tidak dikenal. Apakah Anda ingin mempercayainya?</string>

@@ -59,4 +59,21 @@ class SyncStatusTest {
         assertNull(account.latestProblem)
         assertNull(AccountSyncStatus("user", emptyList()).lastSuccess)
     }
+
+    @Test
+    fun totalsCountCurrentCollectionsByType() {
+        val account = AccountSyncStatus("user", listOf(
+                CollectionSyncStatus.completed("book", CollectionType.ADDRESS_BOOK, 100, SyncResultKind.SUCCESS, 10),
+                completed("work", 100, count = 4),
+                // a failed sync keeps the count of the sync before
+                CollectionSyncStatus.failed(completed("home", 100, count = 5), "home", CollectionType.CALENDAR, 200, SyncResultKind.NETWORK),
+                // never completed: no count
+                CollectionSyncStatus.failed(null, "list", CollectionType.TASKS, 200, SyncResultKind.NETWORK),
+                // no longer in the account
+                completed("gone", 100, count = 100),
+        ))
+        assertEquals(
+                mapOf(CollectionType.ADDRESS_BOOK to 10L, CollectionType.CALENDAR to 9L),
+                account.itemTotals(setOf("book", "work", "home", "list")))
+    }
 }

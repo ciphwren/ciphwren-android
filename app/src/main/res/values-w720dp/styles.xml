@@ -15,4 +15,9 @@
         <item name="android:layout_width">600dp</item>
     </style>
 
+    <!-- AccountActivity: one centred column instead of rows stretched over the whole width -->
+    <style name="account_content">
+        <item name="android:layout_width">720dp</item>
+    </style>
+
 </resources>

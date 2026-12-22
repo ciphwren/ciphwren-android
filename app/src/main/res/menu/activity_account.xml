@@ -29,6 +29,16 @@
         android:title="@string/invitations_title"
         app:showAsAction="never"/>
 
+    <item android:id="@+id/install_tasksorg"
+        android:title="@string/install_tasksorg"
+        android:visible="false"
+        app:showAsAction="never"/>
+
+    <item android:id="@+id/install_opentasks"
+        android:title="@string/install_opentasks"
+        android:visible="false"
+        app:showAsAction="never"/>
+
     <item android:id="@+id/delete_account"
           android:title="@string/account_delete"
           app:showAsAction="never"/>

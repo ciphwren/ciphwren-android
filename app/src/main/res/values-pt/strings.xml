@@ -145,7 +145,6 @@
     <string name="address_books_authority_title">Livro de endereços</string>
     <string name="account_title_address_book">Livro de Endereços Ciphwren</string>
     <string name="migrate_v2_wizard_migrate_progress_done_malformed">%d registos ignorados (provavelmente seguros de ignorar).</string>
-    <string name="account_tasks_not_showing">* Sem sincronização de tarefas (instalar um provedor)</string>
     <string name="account_click_install_tasks">Clicar aqui para instalar o OpenTasks!</string>
     <string name="account_delete_confirmation_text">Todas as cópias locais de livro de enderenços, calendários e listas de tarefas serão eliminadas.</string>
     <string name="account_delete_confirmation_title">Deseja realmente remover a conta?</string>
