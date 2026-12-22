@@ -17,7 +17,7 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:theme="@style/ThemeOverlay.MaterialComponents.ActionBar.Surface">
+        app:theme="@style/ThemeOverlay.Material3.ActionBar">
         
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
