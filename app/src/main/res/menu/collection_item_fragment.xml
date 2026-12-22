@@ -23,4 +23,8 @@
             android:id="@+id/on_restore_item"
             app:showAsAction="never" />
     </group>
+
+    <item android:title="@string/journal_item_show_source"
+        android:id="@+id/on_show_source"
+        app:showAsAction="never" />
 </menu>

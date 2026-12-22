@@ -34,12 +34,27 @@ class ItemRevisionsListFragment : ListFragment(), AdapterView.OnItemClickListene
     private val revisionsModel: RevisionsViewModel by viewModels()
     private var state: Parcelable? = null
 
+    /** set by [newInstance]; kept across recreation by [retainArgs] */
+    private var initialArgs: Pair<CachedCollection, CachedItem>? = null
     private lateinit var cachedCollection: CachedCollection
     private lateinit var cachedItem: CachedItem
 
     private var emptyTextView: TextView? = null
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val args = retainArgs(initialArgs)
+        if (args != null) {
+            cachedCollection = args.first
+            cachedItem = args.second
+        } else
+            // the process was killed: the decrypted item is gone
+            activity?.finish()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        if (!::cachedItem.isInitialized)
+            return null
         val view = inflater.inflate(R.layout.journal_viewer_list, container, false)
 
         //This is instead of setEmptyText() function because of Google bug
@@ -118,8 +133,7 @@ class ItemRevisionsListFragment : ListFragment(), AdapterView.OnItemClickListene
     companion object {
         fun newInstance(cachedCollection: CachedCollection, cachedItem: CachedItem): ItemRevisionsListFragment {
             val ret = ItemRevisionsListFragment()
-            ret.cachedCollection = cachedCollection
-            ret.cachedItem = cachedItem
+            ret.initialArgs = Pair(cachedCollection, cachedItem)
             return ret
         }
     }
