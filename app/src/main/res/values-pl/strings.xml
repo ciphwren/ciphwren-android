@@ -340,7 +340,6 @@
     <string name="use_native_apps_title">Czy wiesz, że?</string>
     <string name="edit_owner_only_anon">Tylko właściciel tej kolekcji może ją edytować.</string>
     <string name="tasks_not_showing">* Dziennik jest wyświetlany tylko wtedy, gdy dostawca zadań jest zainstalowany.</string>
-    <string name="account_tasks_not_showing">* Brak synchronizacji zadań (zainstaluj dostawcę)</string>
     <string name="account_click_install_tasks">Kliknij, aby zainstalować OpenTasks!</string>
     <string name="app_settings_change_notification">Pokaż powiadomienia o zmianach</string>
     <string name="app_settings_prefer_tasksorg_snack">Być może będziesz musiał usunąć i dodać ponownie swoje konto, aby zmiany zostały zaaplikowane.</string>

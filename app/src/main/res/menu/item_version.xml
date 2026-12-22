@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item android:title="@string/item_history_restore"
+        android:icon="@drawable/ic_restore_black"
+        android:id="@+id/on_restore_version"
+        app:showAsAction="never" />
+
+    <item android:title="@string/journal_item_show_source"
+        android:id="@+id/on_show_version_source"
+        app:showAsAction="never" />
+</menu>

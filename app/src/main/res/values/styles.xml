@@ -139,13 +139,19 @@
         <item name="android:background">@android:color/transparent</item>
     </style>
 
-    <!-- the coloured headers of the cards on the account screen -->
-    <style name="toolbar_theme">
-        <item name="android:textColorSecondary">@color/cw_on_header</item>
+    <!-- AccountActivity: the column of the status card and collections; values-w720dp narrows it -->
+    <style name="account_content">
+        <item name="android:layout_width">match_parent</item>
     </style>
-    <style name="toolbar_style" parent="Widget.AppCompat.Toolbar">
-        <item name="android:background">@color/cw_header</item>
-        <item name="titleTextColor">@color/cw_on_header</item>
+    <style name="account_collection_badge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:background">@drawable/collection_badge_background</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelSmall</item>
+        <item name="android:textColor">@color/cw_text_secondary</item>
     </style>
 
 
