@@ -1,6 +1,7 @@
 package com.ciphwren.android.ui.etebase
 
 import android.accounts.Account
+import android.content.Context
 import android.os.Bundle
 import android.provider.CalendarContract
 import android.provider.ContactsContract
@@ -83,7 +84,7 @@ class CollectionItemFragment : Fragment(), MenuProvider {
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = getString(when (position) {
                 0 -> R.string.journal_item_tab_details
-                else -> R.string.journal_item_tab_revisions
+                else -> R.string.journal_item_tab_history
             })
         }.attach()
 
@@ -110,7 +111,7 @@ class CollectionItemFragment : Fragment(), MenuProvider {
                 sendInvitation(accountHolder.account)
             }
             R.id.on_restore_item -> {
-                restoreItem(accountHolder)
+                restoreItem(requireContext(), accountHolder.account, collectionModel.value!!, cachedItem.content)
             }
             R.id.on_show_source -> {
                 parentFragmentManager.commit {
@@ -134,67 +135,6 @@ class CollectionItemFragment : Fragment(), MenuProvider {
         }
     }
 
-    fun restoreItem(accountHolder: AccountHolder) {
-        // FIXME: This code makes the assumption that providers are all available. May not be true for tasks, and potentially others too.
-        val context = requireContext()
-        val account = accountHolder.account
-        val cachedCol = collectionModel.value!!
-        when (cachedCol.collectionType) {
-            Constants.ETEBASE_TYPE_CALENDAR -> {
-                val provider = context.contentResolver.acquireContentProviderClient(CalendarContract.CONTENT_URI)!!
-                val localCalendar = LocalCalendar.findByName(account, provider, LocalCalendar.Factory, cachedCol.col.uid())!!
-                val event = Event.eventsFromReader(StringReader(cachedItem.content))[0]
-                var localEvent = localCalendar.findByUid(event.uid!!)
-                if (localEvent != null) {
-                    localEvent.updateAsDirty(event)
-                } else {
-                    localEvent = LocalEvent(localCalendar, event, event.uid, null)
-                    localEvent.addAsDirty()
-                }
-            }
-            Constants.ETEBASE_TYPE_TASKS -> {
-                TaskProviderHandling.getWantedTaskSyncProvider(context)?.let {
-                    val provider = TaskProvider.acquire(context, it)!!
-                    val localTaskList = LocalTaskList.findByName(account, provider, LocalTaskList.Factory, cachedCol.col.uid())!!
-                    val task = Task.tasksFromReader(StringReader(cachedItem.content))[0]
-                    var localTask = localTaskList.findByUid(task.uid!!)
-                    if (localTask != null) {
-                        localTask.updateAsDirty(task)
-                    } else {
-                        localTask = LocalTask(localTaskList, task, task.uid, null)
-                        localTask.addAsDirty()
-                    }
-                }
-            }
-            Constants.ETEBASE_TYPE_ADDRESS_BOOK -> {
-                val provider = context.contentResolver.acquireContentProviderClient(ContactsContract.RawContacts.CONTENT_URI)!!
-                val localAddressBook = LocalAddressBook.findByUid(context, provider, account, cachedCol.col.uid())!!
-                val contact = Contact.fromReader(StringReader(cachedItem.content), null)[0]
-                if (contact.group) {
-                    // FIXME: not currently supported
-                } else {
-                    var localContact = localAddressBook.findByUid(contact.uid!!) as LocalContact?
-                    if (localContact != null) {
-                        localContact.updateAsDirty(contact)
-                    } else {
-                        localContact = LocalContact(localAddressBook, contact, contact.uid, null)
-                        localContact.createAsDirty()
-                    }
-                }
-            }
-        }
-
-        val dialog = AlertDialog.Builder(context)
-                .setTitle(R.string.journal_item_restore_action)
-                .setIcon(R.drawable.ic_restore_black)
-                .setMessage(R.string.journal_item_restore_dialog_body)
-                .setPositiveButton(android.R.string.ok) { dialog, which ->
-                    // dismiss
-                }
-                .create()
-        dialog.show()
-    }
-
     companion object {
         fun newInstance(cachedItem: CachedItem): CollectionItemFragment {
             val ret = CollectionItemFragment()
@@ -202,6 +142,65 @@ class CollectionItemFragment : Fragment(), MenuProvider {
             return ret
         }
     }
+}
+
+/** Writes [content] (a version of an item of [cachedCol]) to the local calendar, task list or address book, and says so. */
+internal fun restoreItem(context: Context, account: Account, cachedCol: CachedCollection, content: String) {
+    // FIXME: This code makes the assumption that providers are all available. May not be true for tasks, and potentially others too.
+    when (cachedCol.collectionType) {
+        Constants.ETEBASE_TYPE_CALENDAR -> {
+            val provider = context.contentResolver.acquireContentProviderClient(CalendarContract.CONTENT_URI)!!
+            val localCalendar = LocalCalendar.findByName(account, provider, LocalCalendar.Factory, cachedCol.col.uid())!!
+            val event = Event.eventsFromReader(StringReader(content))[0]
+            var localEvent = localCalendar.findByUid(event.uid!!)
+            if (localEvent != null) {
+                localEvent.updateAsDirty(event)
+            } else {
+                localEvent = LocalEvent(localCalendar, event, event.uid, null)
+                localEvent.addAsDirty()
+            }
+        }
+        Constants.ETEBASE_TYPE_TASKS -> {
+            TaskProviderHandling.getWantedTaskSyncProvider(context)?.let {
+                val provider = TaskProvider.acquire(context, it)!!
+                val localTaskList = LocalTaskList.findByName(account, provider, LocalTaskList.Factory, cachedCol.col.uid())!!
+                val task = Task.tasksFromReader(StringReader(content))[0]
+                var localTask = localTaskList.findByUid(task.uid!!)
+                if (localTask != null) {
+                    localTask.updateAsDirty(task)
+                } else {
+                    localTask = LocalTask(localTaskList, task, task.uid, null)
+                    localTask.addAsDirty()
+                }
+            }
+        }
+        Constants.ETEBASE_TYPE_ADDRESS_BOOK -> {
+            val provider = context.contentResolver.acquireContentProviderClient(ContactsContract.RawContacts.CONTENT_URI)!!
+            val localAddressBook = LocalAddressBook.findByUid(context, provider, account, cachedCol.col.uid())!!
+            val contact = Contact.fromReader(StringReader(content), null)[0]
+            if (contact.group) {
+                // FIXME: not currently supported
+            } else {
+                var localContact = localAddressBook.findByUid(contact.uid!!) as LocalContact?
+                if (localContact != null) {
+                    localContact.updateAsDirty(contact)
+                } else {
+                    localContact = LocalContact(localAddressBook, contact, contact.uid, null)
+                    localContact.createAsDirty()
+                }
+            }
+        }
+    }
+
+    val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.journal_item_restore_action)
+            .setIcon(R.drawable.ic_restore_black)
+            .setMessage(R.string.journal_item_restore_dialog_body)
+            .setPositiveButton(android.R.string.ok) { dialog, which ->
+                // dismiss
+            }
+            .create()
+    dialog.show()
 }
 
 private class TabsAdapter(mainFragment: Fragment, private val cachedCollection: CachedCollection, private val cachedItem: CachedItem) : FragmentStateAdapter(mainFragment) {
@@ -212,7 +211,7 @@ private class TabsAdapter(mainFragment: Fragment, private val cachedCollection: 
         if (position == 0)
             ItemDetailsFragment.newInstance(cachedCollection.collectionType, cachedItem.content)
         else
-            ItemRevisionsListFragment.newInstance(cachedCollection, cachedItem)
+            ItemHistoryFragment.newInstance(cachedCollection, cachedItem)
 }
 
 
