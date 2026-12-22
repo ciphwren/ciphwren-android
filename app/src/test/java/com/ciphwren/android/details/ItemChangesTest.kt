@@ -86,6 +86,26 @@ class ItemChangesTest {
     }
 
     @Test
+    fun endTimeZoneChangedAlone() {
+        // 11:00 in Berlin is 10:00 UTC in March: the same instant
+        assertEquals(
+            listOf(Change(Field.END_TIME_ZONE, Kind.CHANGED, "Europe/Berlin", "UTC")),
+            events(event(start, end), event(start, "DTEND:20260310T100000Z"))
+        )
+    }
+
+    @Test
+    fun taskDueTimeZoneChanged() {
+        fun task(due: String) = lines(
+            "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VTODO", "UID:task-1", "SUMMARY:Report", due, "END:VTODO", "END:VCALENDAR"
+        )
+        assertEquals(
+            listOf(Change(Field.DUE_TIME_ZONE, Kind.CHANGED, "Europe/Berlin", "UTC")),
+            describeChanges(ItemDetails.Type.TASK, task("DUE;TZID=Europe/Berlin:20260310T100000"), task("DUE:20260310T090000Z"), false)
+        )
+    }
+
+    @Test
     fun allDayToTimed() {
         val changes = events(
             event("DTSTART;VALUE=DATE:20260310", "DTEND;VALUE=DATE:20260311"),
@@ -119,6 +139,30 @@ class ItemChangesTest {
         assertEquals(
             emptyList<Change>(),
             events(event(start, *alarm("-PT15M"), *alarm("-PT1H")), event(start, *alarm("-PT1H"), *alarm("-PT15M")))
+        )
+    }
+
+    @Test
+    fun duplicateReminderAddedAndRemoved() {
+        val one = event(start, *alarm("-PT15M"))
+        val two = event(start, *alarm("-PT15M"), *alarm("-PT15M"))
+        val quarter = Reminder.Relative(Duration.ofMinutes(-15), false)
+        assertEquals(listOf(Change(Field.REMINDER, Kind.ADDED, null, quarter)), events(one, two))
+        assertEquals(listOf(Change(Field.REMINDER, Kind.REMOVED, quarter, null)), events(two, one))
+    }
+
+    @Test
+    fun secondAttendeeWithSameKeyAdded() {
+        val sam = "ATTENDEE;CN=Sam:urn:x-unknown"
+        val changes = events(event(start, sam), event(start, sam, "ATTENDEE;CN=Sam;ROLE=OPT-PARTICIPANT:urn:x-unknown"))
+        assertEquals(listOf(Field.ATTENDEE to Kind.ADDED), changes.map { it.field to it.kind })
+    }
+
+    @Test
+    fun structuredNameChangedAlone_other() {
+        assertEquals(
+            listOf(Change(Field.OTHER, Kind.CHANGED)),
+            describeChanges(ItemDetails.Type.CONTACT, contact("N:Smith;Alex;;;"), contact("N:Smith;Alexander;;;"), false)
         )
     }
 

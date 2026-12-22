@@ -11,7 +11,8 @@ package com.ciphwren.android.details
  *   [Field.ORGANIZATION], [Field.JOB_TITLE], [Field.ROLE], [Field.NOTE], [Field.GROUP],
  *   [Field.MEMBER]): [String]
  * - [Field.START], [Field.END], [Field.DUE]: [ItemTime]; [Field.COMPLETED]: [java.time.Instant]
- * - [Field.ALL_DAY]: [Boolean]; [Field.TIME_ZONE]: the TZID as written, or "UTC"
+ * - [Field.ALL_DAY]: [Boolean]; [Field.TIME_ZONE] (of the start), [Field.END_TIME_ZONE],
+ *   [Field.DUE_TIME_ZONE]: the TZID as written, "UTC", or `null` for a floating time
  * - [Field.REPEAT]: [Repeat]; [Field.REMINDER]: [Reminder]
  * - [Field.STATUS]: [EventDetails.Status] or [TaskDetails.Status]; [Field.PRIORITY]:
  *   [TaskDetails.Priority]; [Field.PROGRESS]: [Int]
@@ -25,7 +26,8 @@ data class Change(val field: Field, val kind: Kind, val old: Any? = null, val ne
 
     enum class Field {
         ITEM,
-        TITLE, ALL_DAY, START, END, TIME_ZONE, DUE, COMPLETED, REPEAT, LOCATION, STATUS, PROGRESS, PRIORITY,
+        TITLE, ALL_DAY, START, END, TIME_ZONE, END_TIME_ZONE, DUE, DUE_TIME_ZONE, COMPLETED, REPEAT, LOCATION, STATUS,
+        PROGRESS, PRIORITY,
         REMINDER, ORGANIZER, ATTENDEE, DESCRIPTION,
         NAME, NICKNAME, PHOTO, PHONE, EMAIL, ADDRESS, WEBSITE, MESSENGER, ORGANIZATION, JOB_TITLE, ROLE,
         BIRTHDAY, ANNIVERSARY, RELATION, NOTE, GROUP, MEMBER,
@@ -84,8 +86,7 @@ private fun MutableList<Change>.addEventChanges(old: EventDetails, new: EventDet
     value(Change.Field.ALL_DAY, old.allDay, new.allDay)
     time(Change.Field.START, old.start, new.start)
     time(Change.Field.END, old.end, new.end)
-    if (!old.allDay && !new.allDay)
-        value(Change.Field.TIME_ZONE, timeZoneOf(old.start), timeZoneOf(new.start))
+    timeZones(Change.Field.TIME_ZONE, old.start, new.start, Change.Field.END_TIME_ZONE, old.end, new.end)
     value(Change.Field.REPEAT, old.repeat, new.repeat)
     value(Change.Field.LOCATION, old.location, new.location)
     value(Change.Field.STATUS, old.status, new.status)
@@ -99,6 +100,7 @@ private fun MutableList<Change>.addTaskChanges(old: TaskDetails, new: TaskDetail
     value(Change.Field.TITLE, old.title, new.title)
     time(Change.Field.START, old.start, new.start)
     time(Change.Field.DUE, old.due, new.due)
+    timeZones(Change.Field.TIME_ZONE, old.start, new.start, Change.Field.DUE_TIME_ZONE, old.due, new.due)
     value(Change.Field.REPEAT, old.repeat, new.repeat)
     value(Change.Field.PRIORITY, old.priority, new.priority)
     value(Change.Field.STATUS, old.status, new.status)
@@ -153,6 +155,31 @@ private fun MutableList<Change>.time(field: Change.Field, old: ItemTime?, new: I
         add(Change(field, kindOf(old, new), old, new))
 }
 
+/**
+ * Time zone changes of a first time (event or task start) and a second one (event end, task
+ * due), each where both versions have a date-time. The second is left out when it changed
+ * like the first.
+ */
+private fun MutableList<Change>.timeZones(
+    firstField: Change.Field, oldFirst: ItemTime?, newFirst: ItemTime?,
+    secondField: Change.Field, oldSecond: ItemTime?, newSecond: ItemTime?
+) {
+    val first = timeZoneChange(oldFirst, newFirst)
+    first?.let { add(Change(firstField, Change.Kind.CHANGED, it.first, it.second)) }
+    timeZoneChange(oldSecond, newSecond)?.takeIf { it != first }?.let {
+        add(Change(secondField, Change.Kind.CHANGED, it.first, it.second))
+    }
+}
+
+/** The old and new time zone, if both are date-times and the zone changed. */
+private fun timeZoneChange(old: ItemTime?, new: ItemTime?): Pair<String?, String?>? {
+    if (old == null || new == null || old is ItemTime.Date || new is ItemTime.Date)
+        return null
+    val oldZone = timeZoneOf(old)
+    val newZone = timeZoneOf(new)
+    return if (oldZone != newZone) oldZone to newZone else null
+}
+
 private fun timeZoneOf(time: ItemTime): String? =
     when (time) {
         is ItemTime.Zoned -> time.tzId
@@ -161,22 +188,31 @@ private fun timeZoneOf(time: ItemTime): String? =
     }
 
 /**
- * Values that went away ([Change.Kind.REMOVED]), became different under the same [key]
- * ([Change.Kind.CHANGED]) and came new ([Change.Kind.ADDED]), in that order.
+ * Lists compared as multisets: values that went away ([Change.Kind.REMOVED]) or became
+ * different under the same [key] ([Change.Kind.CHANGED]), then values that came new
+ * ([Change.Kind.ADDED]). Each copy of a value counts, so a second, equal reminder is a change.
  */
 private fun <T : Any> MutableList<Change>.set(field: Change.Field, old: List<T>, new: List<T>, key: (T) -> Any?) {
-    val oldByKey = old.associateBy(key)
-    val newByKey = new.associateBy(key)
-    for ((k, oldValue) in oldByKey) {
-        val newValue = newByKey[k]
-        if (newValue == null)
-            add(Change(field, Change.Kind.REMOVED, oldValue, null))
-        else if (newValue != oldValue)
-            add(Change(field, Change.Kind.CHANGED, oldValue, newValue))
+    val oldByKey = old.groupBy(key)
+    val newByKey = new.groupBy(key)
+    val added = mutableListOf<Change>()
+    for ((k, oldValues) in oldByKey) {
+        val unmatchedNew = newByKey[k].orEmpty().toMutableList()
+        val unmatchedOld = oldValues.filterNot { unmatchedNew.remove(it) }
+        for (i in 0 until maxOf(unmatchedOld.size, unmatchedNew.size)) {
+            val oldValue = unmatchedOld.getOrNull(i)
+            val newValue = unmatchedNew.getOrNull(i)
+            when {
+                newValue == null -> add(Change(field, Change.Kind.REMOVED, oldValue, null))
+                oldValue == null -> added += Change(field, Change.Kind.ADDED, null, newValue)
+                else -> add(Change(field, Change.Kind.CHANGED, oldValue, newValue))
+            }
+        }
     }
-    for ((k, newValue) in newByKey)
+    for ((k, newValues) in newByKey)
         if (k !in oldByKey)
-            add(Change(field, Change.Kind.ADDED, null, newValue))
+            newValues.mapTo(added) { Change(field, Change.Kind.ADDED, null, it) }
+    addAll(added)
 }
 
 
@@ -198,7 +234,7 @@ private object ContentLines {
         "ORGANIZER", "RRULE"
     )
     private val coveredContact = setOf(
-        "UID", "FN", "N", "NICKNAME", "PHOTO", "TEL", "EMAIL", "ADR", "LABEL", "URL", "IMPP", "X-ABLABEL", "ORG", "TITLE", "ROLE",
+        "UID", "FN", "NICKNAME", "PHOTO", "TEL", "EMAIL", "ADR", "LABEL", "URL", "IMPP", "X-ABLABEL", "ORG", "TITLE", "ROLE",
         "BDAY", "ANNIVERSARY", "X-ANNIVERSARY", "RELATED", "NOTE", "CATEGORIES", "MEMBER", "X-ADDRESSBOOKSERVER-MEMBER"
     )
 

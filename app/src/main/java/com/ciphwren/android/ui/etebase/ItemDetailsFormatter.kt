@@ -128,12 +128,19 @@ class ItemDetailsFormatter(private val context: Context, private val zone: ZoneI
             Change.Kind.REMOVED ->
                 if (old == null) string(R.string.item_history_removed_only, name) else string(R.string.item_history_removed, name, old)
             Change.Kind.CHANGED ->
-                if (old == null || new == null || old == new)
+                if (isTimeZone(change.field))
+                    // null: a floating time
+                    string(R.string.item_history_changed, name, old ?: string(R.string.item_history_floating_time),
+                        new ?: string(R.string.item_history_floating_time))
+                else if (old == null || new == null || old == new)
                     string(R.string.item_history_changed_only, name)
                 else
                     string(R.string.item_history_changed, name, old, new)
         }
     }
+
+    private fun isTimeZone(field: Change.Field) =
+        field == Change.Field.TIME_ZONE || field == Change.Field.END_TIME_ZONE || field == Change.Field.DUE_TIME_ZONE
 
     private fun changeValue(field: Change.Field, value: Any): String =
         when (value) {
@@ -164,6 +171,8 @@ class ItemDetailsFormatter(private val context: Context, private val zone: ZoneI
             Change.Field.START -> R.string.item_details_start
             Change.Field.END -> R.string.item_history_field_end
             Change.Field.TIME_ZONE -> R.string.item_details_time_zone
+            Change.Field.END_TIME_ZONE -> R.string.item_history_field_end_time_zone
+            Change.Field.DUE_TIME_ZONE -> R.string.item_history_field_due_time_zone
             Change.Field.DUE -> R.string.item_details_due
             Change.Field.COMPLETED -> R.string.item_details_completed
             Change.Field.REPEAT -> R.string.item_history_field_repeat

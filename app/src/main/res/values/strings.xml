@@ -351,6 +351,10 @@
     <string name="item_history_removed_only">%s removed</string>
     <string name="item_history_field_title">Title</string>
     <string name="item_history_field_end">End</string>
+    <string name="item_history_field_end_time_zone">Time zone of the end</string>
+    <string name="item_history_field_due_time_zone">Time zone of the due date</string>
+    <!-- a time without time zone: the same clock time everywhere -->
+    <string name="item_history_floating_time">none (local time)</string>
     <string name="item_history_field_repeat">Repeat</string>
     <string name="item_history_field_reminder">Reminder</string>
     <string name="item_history_field_attendee">Attendee</string>

@@ -61,6 +61,11 @@ class ItemVersionFragment : Fragment(), MenuProvider {
         menuInflater.inflate(R.menu.item_version, menu)
     }
 
+    override fun onPrepareMenu(menu: Menu) {
+        // a deleted version has no content to restore
+        menu.findItem(R.id.on_restore_version)?.isVisible = args?.second?.item?.isDeleted() == false
+    }
+
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         val (cachedCollection, revision) = requireNotNull(args)
         when (menuItem.itemId) {
