@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.commit
 import androidx.lifecycle.LifecycleOwner
@@ -13,12 +14,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.etebase.client.CollectionManager
+import com.etebase.client.EtebaseException
 import com.etebase.client.ItemMetadata
 import com.ciphwren.android.*
+import com.ciphwren.android.log.Logger
 import com.ciphwren.android.ui.BaseActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.logging.Level
 
 class CollectionActivity() : BaseActivity() {
     private lateinit var account: Account
@@ -34,6 +38,10 @@ class CollectionActivity() : BaseActivity() {
         val colType = intent.extras!!.getString(EXTRA_COLLECTION_TYPE)
 
         setContentView(R.layout.etebase_fragment_activity)
+
+        model.observeError(this) { showLoadError(it) }
+        collectionModel.observeError(this) { showLoadError(it) }
+        itemsModel.observeError(this) { showLoadError(it) }
 
         if (savedInstanceState == null) {
             model.loadAccount(this, account)
@@ -65,6 +73,17 @@ class CollectionActivity() : BaseActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
     }
 
+    /** The collection can't be shown without its data on the phone: says why and closes the screen. */
+    private fun showLoadError(message: String) {
+        AlertDialog.Builder(this)
+                .setIcon(R.drawable.ic_error_dark)
+                .setTitle(R.string.loading_error_title)
+                .setMessage(getString(R.string.account_cache_unreadable, message))
+                .setPositiveButton(android.R.string.ok, null)
+                .setOnDismissListener { finish() }
+                .show()
+    }
+
     companion object {
         private val EXTRA_ACCOUNT = "account"
         private val EXTRA_COLLECTION_UID = "collectionUid"
@@ -86,27 +105,46 @@ class CollectionActivity() : BaseActivity() {
     }
 }
 
-class AccountViewModel : ViewModel() {
+/** A view model whose loading can fail on the data cached on the phone (e.g. encrypted with other keys). */
+abstract class CacheLoadingViewModel : ViewModel() {
+    private val error = MutableLiveData<String>()
+
+    /** Runs [load] in the background and passes its result to [onLoaded], or its failure to the error observer. */
+    protected fun <T> loadInBackground(load: () -> T, onLoaded: (T) -> Unit) {
+        viewModelScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) { load() }
+            } catch (e: EtebaseException) {
+                Logger.log.log(Level.WARNING, "Couldn't load from the cache", e)
+                error.value = e.localizedMessage ?: e.toString()
+                return@launch
+            }
+            onLoaded(result)
+        }
+    }
+
+    fun observeError(owner: LifecycleOwner, observer: (String) -> Unit) =
+            error.observe(owner) { observer(it) }
+}
+
+class AccountViewModel : CacheLoadingViewModel() {
     private val holder = MutableLiveData<AccountHolder>()
 
     fun loadAccount(context: Context, account: Account) {
         val applicationContext = context.applicationContext
-        viewModelScope.launch {
-            val accountHolder = withContext(Dispatchers.IO) {
-                val settings = AccountSettings(applicationContext, account)
-                val etebaseLocalCache = EtebaseLocalCache.getInstance(applicationContext, account.name)
-                val httpClient = HttpClient.Builder(applicationContext).setForeground(true).build().okHttpClient
-                val etebase = EtebaseLocalCache.getEtebase(applicationContext, httpClient, settings)
-                val colMgr = etebase.collectionManager()
-                AccountHolder(
-                        account,
-                        etebaseLocalCache,
-                        etebase,
-                        colMgr
-                )
-            }
-            holder.value = accountHolder
-        }
+        loadInBackground({
+            val settings = AccountSettings(applicationContext, account)
+            val etebaseLocalCache = EtebaseLocalCache.getInstance(applicationContext, account.name)
+            val httpClient = HttpClient.Builder(applicationContext).setForeground(true).build().okHttpClient
+            val etebase = EtebaseLocalCache.getEtebase(applicationContext, httpClient, settings)
+            val colMgr = etebase.collectionManager()
+            AccountHolder(
+                    account,
+                    etebaseLocalCache,
+                    etebase,
+                    colMgr
+            )
+        }) { holder.value = it }
     }
 
     fun observe(owner: LifecycleOwner, observer: (AccountHolder) -> Unit) =
@@ -118,20 +156,16 @@ class AccountViewModel : ViewModel() {
 
 data class AccountHolder(val account: Account, val etebaseLocalCache: EtebaseLocalCache, val etebase: com.etebase.client.Account, val colMgr: CollectionManager)
 
-class CollectionViewModel : ViewModel() {
+class CollectionViewModel : CacheLoadingViewModel() {
     private val collection = MutableLiveData<CachedCollection>()
 
     fun loadCollection(accountHolder: AccountHolder, colUid: String) {
-        viewModelScope.launch {
-            val cachedCollection = withContext(Dispatchers.IO) {
-                val etebaseLocalCache = accountHolder.etebaseLocalCache
-                val colMgr = accountHolder.colMgr
-                synchronized(etebaseLocalCache) {
-                    etebaseLocalCache.collectionGet(colMgr, colUid)!!
-                }
+        loadInBackground({
+            val etebaseLocalCache = accountHolder.etebaseLocalCache
+            synchronized(etebaseLocalCache) {
+                etebaseLocalCache.collectionGet(accountHolder.colMgr, colUid)
             }
-            collection.value = cachedCollection
-        }
+        }) { collection.value = it }
     }
 
     fun observe(owner: LifecycleOwner, observer: (CachedCollection) -> Unit) =
@@ -141,18 +175,15 @@ class CollectionViewModel : ViewModel() {
         get() = collection.value
 }
 
-class ItemsViewModel : ViewModel() {
+class ItemsViewModel : CacheLoadingViewModel() {
     private val cachedItems = MutableLiveData<List<CachedItem>>()
 
     fun loadItems(accountCollectionHolder: AccountHolder, cachedCollection: CachedCollection) {
-        viewModelScope.launch {
-            val items = withContext(Dispatchers.IO) {
-                val col = cachedCollection.col
-                val itemMgr = accountCollectionHolder.colMgr.itemManager(col)
-                accountCollectionHolder.etebaseLocalCache.itemList(itemMgr, col.uid(), withDeleted = true)
-            }
-            cachedItems.value = items
-        }
+        loadInBackground({
+            val col = cachedCollection.col
+            val itemMgr = accountCollectionHolder.colMgr.itemManager(col)
+            accountCollectionHolder.etebaseLocalCache.itemList(itemMgr, col.uid(), withDeleted = true)
+        }) { cachedItems.value = it }
     }
 
     fun observe(owner: LifecycleOwner, observer: (List<CachedItem>) -> Unit) =

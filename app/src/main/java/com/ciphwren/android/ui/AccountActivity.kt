@@ -266,6 +266,8 @@ class AccountActivity : BaseActivity(), Refreshable {
         internal var taskdav: ServiceInfo? = null
         /** The tasks app the account syncs with; null if none is installed. */
         internal var taskProvider: TaskProvider.ProviderName? = null
+        /** Why the collections cached on the phone couldn't be read; null if they could. */
+        internal var cacheError: String? = null
 
         class ServiceInfo {
             internal var refreshing: Boolean = false
@@ -318,12 +320,16 @@ class AccountActivity : BaseActivity(), Refreshable {
         val status = syncStatus.value ?: return
         val info = accountInfo
 
-        val stateText = if (status.collections.isEmpty() && info?.refreshing == true)
+        val cacheError = info?.cacheError
+        val stateText = if (cacheError != null)
+            getString(R.string.account_cache_unreadable, cacheError)
+        else if (status.collections.isEmpty() && info?.refreshing == true)
             getString(R.string.account_first_sync_running)
         else
             status.statusLine(this)
         binding.syncState.text = stateText
-        binding.syncState.setTextColor(ContextCompat.getColor(this, if (status.latestProblem != null) R.color.cw_error else R.color.cw_text))
+        binding.syncState.setTextColor(ContextCompat.getColor(this,
+                if (cacheError != null || status.latestProblem != null) R.color.cw_error else R.color.cw_text))
 
         val collectionUids = CollectionType.entries.flatMap { type -> info?.service(type)?.infos.orEmpty().map { it.uid } }.toSet()
         val totals = status.itemTotals(collectionUids)
@@ -576,6 +582,21 @@ class AccountActivity : BaseActivity(), Refreshable {
                 return info
             }
 
+            info.taskProvider = TaskProviderHandling.getWantedTaskSyncProvider(context)
+            try {
+                loadCollections(info, settings)
+            } catch (e: EtebaseException) {
+                // e.g. a cache encrypted with other keys than the account's: no collections then
+                Logger.log.log(Level.WARNING, "Couldn't read the cached collections of $account", e)
+                info.carddav = null
+                info.caldav = null
+                info.taskdav = null
+                info.cacheError = e.localizedMessage ?: e.toString()
+            }
+            return info
+        }
+
+        private fun loadCollections(info: AccountActivity.AccountInfo, settings: AccountSettings) {
             val etebaseLocalCache = EtebaseLocalCache.getInstance(context, account.name)
             val httpClient = HttpClient.Builder(context).build().okHttpClient
             val etebase = EtebaseLocalCache.getEtebase(context, httpClient, settings)
@@ -605,9 +626,6 @@ class AccountActivity : BaseActivity(), Refreshable {
                 ContentResolver.isSyncActive(account, it.authority)
             }
             info.taskdav!!.infos = getCollections(etebaseLocalCache, colMgr, CollectionType.TASKS)
-            info.taskProvider = TaskProviderHandling.getWantedTaskSyncProvider(context)
-
-            return info
         }
 
         fun observe(owner: LifecycleOwner, observer: (AccountActivity.AccountInfo) -> Unit) =
