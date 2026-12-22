@@ -42,6 +42,18 @@ class EtebaseLocalCache private constructor(context: Context, username: String) 
         }
     }
 
+    /**
+     * Whether [colMgr] can decrypt the collections cached on the phone. They are encrypted with the keys of
+     * the account that synced them; an account recreated on the server under the same name has other keys.
+     * Any account can read an empty cache.
+     */
+    fun readableWith(colMgr: CollectionManager): Boolean = try {
+        collectionList(colMgr, withDeleted = true).forEach { it.col.close() }
+        true
+    } catch (e: EtebaseException.Encryption) {
+        false
+    }
+
     fun collectionGet(colMgr: CollectionManager, colUid: String): CachedCollection {
         return fsCache.collectionGet(colMgr, colUid).let {
             CachedCollection(it, it.meta(), it.collectionType())

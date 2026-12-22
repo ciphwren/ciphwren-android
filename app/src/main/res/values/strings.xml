@@ -180,6 +180,7 @@
     <string name="account_encrypted">End-to-end encrypted</string>
     <string name="account_first_sync_running">First sync running…</string>
     <string name="account_server">Server: %s</string>
+    <string name="account_cache_unreadable">Can\'t read this account\'s data on the phone (%s). If the account was recreated on the server, remove it from Ciphwren and add it again.</string>
     <plurals name="account_contacts">
         <item quantity="one">%d contact</item>
         <item quantity="other">%d contacts</item>
@@ -453,6 +454,7 @@
     <string name="login_again_title">Log in again</string>
     <string name="login_again_headline">Enter the current password of %s</string>
     <string name="login_again_done">Logged in again. Syncing…</string>
+    <string name="login_again_other_keys">The account %s on the server has other encryption keys than the one on this phone, for example because it was recreated. To use it, remove the account from Ciphwren and add it again.</string>
     <string name="login_enter_encryption_details">Secret Encryption Password</string>
     <string name="login_encryption_account_label">Account:</string>
     <string name="login_service_details_description">This is your login password, *not* your encryption password!</string>
