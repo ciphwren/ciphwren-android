@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.ListFragment
@@ -18,16 +19,21 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.CollectionMember
+import com.etebase.client.EtebaseException
 import com.etebase.client.FetchOptions
 import com.ciphwren.android.CachedCollection
 import com.ciphwren.android.Constants
 import com.ciphwren.android.R
+import com.ciphwren.android.log.Logger
+import com.ciphwren.android.ui.inflateFingerprintView
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.*
+import java.util.logging.Level
 
 class CollectionMembersListFragment : ListFragment(), AdapterView.OnItemClickListener {
     private val model: AccountViewModel by activityViewModels()
@@ -35,6 +41,7 @@ class CollectionMembersListFragment : ListFragment(), AdapterView.OnItemClickLis
     private val membersModel: CollectionMembersViewModel by viewModels()
 
     private var emptyTextView: TextView? = null
+    private var fingerprintJob: Job? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val view = inflater.inflate(R.layout.collection_members_list, container, false)
@@ -80,17 +87,56 @@ class CollectionMembersListFragment : ListFragment(), AdapterView.OnItemClickLis
     }
 
     override fun onItemClick(parent: AdapterView<*>, view: View, position: Int, id: Long) {
+        // Ignore taps while a member's profile is being fetched.
+        if (fingerprintJob?.isActive == true) return
         val member = listAdapter?.getItem(position) as CollectionMember
+        val accountHolder = model.value ?: return
 
-        if (member.accessLevel == CollectionAccessLevel.ADMIN) {
-            AlertDialog.Builder(requireActivity())
-                    .setIcon(R.drawable.ic_error_dark)
-                    .setTitle(R.string.collection_members_remove_title)
-                    .setMessage(R.string.collection_members_remove_admin)
-                    .setNegativeButton(android.R.string.ok) { _, _ -> }.show()
-            return
+        val progress = AlertDialog.Builder(requireActivity())
+                .setTitle(R.string.trust_fingerprint_title)
+                .setMessage(R.string.please_wait)
+                .setView(ProgressBar(requireContext()))
+                .setOnCancelListener { fingerprintJob?.cancel() }
+                .show()
+        fingerprintJob = viewLifecycleOwner.lifecycleScope.launch {
+            val pubkey = try {
+                withContext(Dispatchers.IO) {
+                    accountHolder.etebase.invitationManager().fetchUserProfile(member.username).pubkey
+                }
+            } catch (e: EtebaseException) {
+                Logger.log.log(Level.WARNING, "Couldn't fetch the profile of a collection member", e)
+                val dialog = AlertDialog.Builder(requireActivity())
+                        .setIcon(R.drawable.ic_error_dark)
+                        .setTitle(R.string.fingerprint_error)
+                        .setMessage(e.localizedMessage)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> }
+                addRemoveButton(dialog, member)
+                dialog.show()
+                return@launch
+            } finally {
+                progress.dismiss()
+            }
+            showMemberFingerprint(member, pubkey)
         }
+    }
 
+    private fun showMemberFingerprint(member: CollectionMember, pubkey: ByteArray) {
+        val dialog = AlertDialog.Builder(requireActivity())
+                .setIcon(R.drawable.ic_fingerprint_dark)
+                .setTitle(R.string.trust_fingerprint_title)
+                .setView(inflateFingerprintView(requireContext(), pubkey, getString(R.string.trust_fingerprint_body, member.username)))
+                .setPositiveButton(android.R.string.ok) { _, _ -> }
+        addRemoveButton(dialog, member)
+        dialog.show()
+    }
+
+    private fun addRemoveButton(dialog: AlertDialog.Builder, member: CollectionMember) {
+        // Removing admins is not supported.
+        if (member.accessLevel != CollectionAccessLevel.ADMIN)
+            dialog.setNegativeButton(R.string.collection_members_remove_title) { _, _ -> confirmRemove(member) }
+    }
+
+    private fun confirmRemove(member: CollectionMember) {
         AlertDialog.Builder(requireActivity())
                 .setIcon(R.drawable.ic_info_dark)
                 .setTitle(R.string.collection_members_remove_title)

@@ -153,6 +153,9 @@ class AboutActivity : BaseActivity() {
         ), ComponentInfo(
                 "OkHttp", null, "https://square.github.io/okhttp/",
                 "Square, Inc.", R.string.about_license_info_no_warranty, "apache2.html"
+        ), ComponentInfo(
+                "EFF large wordlist", null, "https://www.eff.org/dice",
+                "Electronic Frontier Foundation", R.string.about_license_info_eff_wordlist, "cc-by-3.0-us.html"
         ))
     }
 

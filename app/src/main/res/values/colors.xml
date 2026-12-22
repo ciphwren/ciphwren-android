@@ -6,6 +6,8 @@
     <!-- Teal on light: white text can be read on it and it on white, which cyan can't -->
     <color name="cw_primary">#0E7C86</color>
     <color name="cw_on_primary">#FFFFFF</color>
+    <!-- On the inverse (dark) surface of snackbars: the dark theme's primary -->
+    <color name="cw_primary_inverse">#13C2C2</color>
 
     <color name="cw_background">#F6FAFB</color>
     <color name="cw_surface">#FFFFFF</color>

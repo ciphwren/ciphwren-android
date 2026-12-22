@@ -10,25 +10,51 @@
 
     <!-- app theme: light or dark (values-night) as chosen in the app settings, in the brand's colours -->
 
-    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight">
-        <!-- see https://github.com/material-components/material-components-android/blob/master/docs/theming/Color.md for component color names -->
+    <style name="AppTheme" parent="Theme.Material3.DayNight">
+        <!-- the Material 3 colour roles in the brand's colours; see
+             https://github.com/material-components/material-components-android/blob/master/docs/theming/Color.md -->
         <item name="colorPrimary">@color/cw_primary</item>
+        <item name="colorOnPrimary">@color/cw_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cw_surface_alt</item>
+        <item name="colorOnPrimaryContainer">@color/cw_primary</item>
+        <item name="colorPrimaryInverse">@color/cw_primary_inverse</item>
         <!-- the status bar before Android 15 draws apps edge to edge -->
         <item name="colorPrimaryDark">@color/cw_background</item>
-        <item name="colorPrimaryVariant">@color/cw_primary</item>
-        <item name="colorOnPrimary">@color/cw_on_primary</item>
 
+        <!-- one accent: secondary and tertiary are the primary teal too -->
         <item name="colorSecondary">@color/cw_primary</item>
-        <item name="colorSecondaryVariant">@color/cw_primary</item>
         <item name="colorOnSecondary">@color/cw_on_primary</item>
+        <item name="colorSecondaryContainer">@color/cw_surface_alt</item>
+        <item name="colorOnSecondaryContainer">@color/cw_primary</item>
+        <item name="colorTertiary">@color/cw_primary</item>
+        <item name="colorOnTertiary">@color/cw_on_primary</item>
+        <item name="colorTertiaryContainer">@color/cw_surface_alt</item>
+        <item name="colorOnTertiaryContainer">@color/cw_primary</item>
 
         <item name="colorError">@color/cw_error</item>
         <item name="colorOnError">@color/cw_on_error</item>
+        <item name="colorErrorContainer">@color/cw_error</item>
+        <item name="colorOnErrorContainer">@color/cw_on_error</item>
 
         <item name="android:colorBackground">@color/cw_background</item>
         <item name="colorOnBackground">@color/cw_text</item>
         <item name="colorSurface">@color/cw_surface</item>
         <item name="colorOnSurface">@color/cw_text</item>
+        <item name="colorSurfaceVariant">@color/cw_surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/cw_text_secondary</item>
+        <item name="colorSurfaceBright">@color/cw_surface</item>
+        <item name="colorSurfaceDim">@color/cw_background</item>
+        <!-- dialogs, menus and the navigation drawer are on the surface colour, as before;
+             filled text fields on the alternative surface -->
+        <item name="colorSurfaceContainerLowest">@color/cw_surface</item>
+        <item name="colorSurfaceContainerLow">@color/cw_surface</item>
+        <item name="colorSurfaceContainer">@color/cw_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/cw_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/cw_surface_alt</item>
+        <item name="colorSurfaceInverse">@color/cw_text</item>
+        <item name="colorOnSurfaceInverse">@color/cw_background</item>
+        <item name="colorOutline">@color/cw_text_secondary</item>
+        <item name="colorOutlineVariant">@color/cw_border</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
 
@@ -41,9 +67,10 @@
 
         <!-- the top bars are the colour of the screen, with a line under them -->
         <item name="actionBarStyle">@style/Widget.Ciphwren.ActionBar</item>
-        <item name="actionBarTheme">@style/ThemeOverlay.MaterialComponents.ActionBar.Surface</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.Material3.ActionBar</item>
         <item name="appBarLayoutStyle">@style/Widget.Ciphwren.AppBarLayout</item>
         <item name="cardViewStyle">@style/Widget.Ciphwren.CardView</item>
+        <item name="floatingActionButtonStyle">@style/Widget.Ciphwren.FloatingActionButton</item>
     </style>
 
     <style name="AppTheme.NoActionBar">
@@ -53,13 +80,22 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
-    <style name="Widget.Ciphwren.ActionBar" parent="Widget.MaterialComponents.ActionBar.Surface">
+    <style name="Widget.Ciphwren.ActionBar" parent="Widget.Material3.ActionBar.Solid">
         <item name="background">@drawable/app_bar_background</item>
+        <item name="backgroundStacked">@drawable/app_bar_background</item>
+        <item name="elevation">0dp</item>
     </style>
 
-    <style name="Widget.Ciphwren.AppBarLayout" parent="Widget.MaterialComponents.AppBarLayout.Surface">
+    <style name="Widget.Ciphwren.AppBarLayout" parent="Widget.Material3.AppBarLayout">
         <item name="android:background">@drawable/app_bar_background</item>
         <item name="elevation">0dp</item>
+        <item name="liftOnScroll">false</item>
+    </style>
+
+    <!-- the add button of the account list: filled with the primary colour, as before -->
+    <style name="Widget.Ciphwren.FloatingActionButton" parent="Widget.Material3.FloatingActionButton.Primary">
+        <item name="backgroundTint">@color/cw_primary</item>
+        <item name="tint">@color/cw_on_primary</item>
     </style>
 
     <style name="Widget.Ciphwren.CardView" parent="CardView">
@@ -110,7 +146,7 @@
     <!-- widgets -->
 
     <!-- the tabs under the top bar: the colour of the screen too -->
-    <style name="tablayout" parent="Widget.MaterialComponents.TabLayout">
+    <style name="tablayout" parent="Widget.Material3.TabLayout">
         <item name="android:background">@android:color/transparent</item>
     </style>
 
