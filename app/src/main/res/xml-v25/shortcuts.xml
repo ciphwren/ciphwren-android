@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="sync_now"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_sync"
+        android:shortcutShortLabel="@string/shortcut_sync_now_short"
+        android:shortcutLongLabel="@string/shortcut_sync_now_long">
+        <intent
+            android:action="com.ciphwren.android.action.SHORTCUT_SYNC_NOW"
+            android:targetPackage="com.ciphwren.android"
+            android:targetClass="com.ciphwren.android.ui.ShortcutActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="invitations"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_invitations"
+        android:shortcutShortLabel="@string/shortcut_invitations_short"
+        android:shortcutLongLabel="@string/shortcut_invitations_long">
+        <intent
+            android:action="com.ciphwren.android.action.SHORTCUT_INVITATIONS"
+            android:targetPackage="com.ciphwren.android"
+            android:targetClass="com.ciphwren.android.ui.ShortcutActivity" />
+    </shortcut>
+</shortcuts>

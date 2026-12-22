@@ -201,6 +201,11 @@
 
     <!-- Invitations -->
     <string name="invitations_title">Invitations</string>
+    <string name="shortcut_sync_now_short">Sync now</string>
+    <string name="shortcut_sync_now_long">Sync all accounts now</string>
+    <string name="shortcut_sync_started">Sync started</string>
+    <string name="shortcut_invitations_short">Invitations</string>
+    <string name="shortcut_invitations_long">Show invitations</string>
     <string name="invitations_loading">Loading invitations...</string>
     <string name="invitations_list_empty">No invitations</string>
     <string name="invitations_accept_reject_dialog_sender">Invitation from %1$s. Accept it only if these words match the ones %1$s reads to you.</string>
