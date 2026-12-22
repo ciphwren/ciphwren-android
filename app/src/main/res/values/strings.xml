@@ -172,6 +172,10 @@
     <string name="sync_result_permission_missing">Ciphwren is missing a permission</string>
     <string name="sync_result_conflict">Some changes were rejected or discarded</string>
     <string name="sync_result_other">An error occurred</string>
+    <string name="sync_problem_log_in_again">Log in again</string>
+    <string name="sync_problem_grant_permission">Grant permission</string>
+    <string name="sync_problem_retry">Retry</string>
+    <string name="sync_problem_open">Open</string>
 
     <!-- ViewCollection -->
     <string name="change_journal_title">Change Journal</string>
@@ -375,6 +379,9 @@
     <string name="login_finish">Finish</string>
     <string name="login_back">Back</string>
     <string name="login_enter_service_details">Enter Login Details</string>
+    <string name="login_again_title">Log in again</string>
+    <string name="login_again_headline">Enter the current password of %s</string>
+    <string name="login_again_done">Logged in again. Syncing…</string>
     <string name="login_enter_encryption_details">Secret Encryption Password</string>
     <string name="login_encryption_account_label">Account:</string>
     <string name="login_service_details_description">This is your login password, *not* your encryption password!</string>
@@ -497,21 +504,13 @@
     <string name="authority_log_provider" translatable="false">com.ciphwren.android.log</string>
     <string name="debug_info_title">Debug info</string>
     <string name="debug_info_more_data_shared">Clicking share will send developers the data below, as well as some additional debug information, attached. Please note that it may contain some private information.</string>
-    <string name="sync_error_permissions">Ciphwren permissions</string>
-    <string name="sync_error_permissions_text">Additional permissions required</string>
     <string name="sync_error_etesync1_unsupported">Can\'t sync %s</string>
     <string name="sync_error_etesync1_unsupported_text">EteSync 1.0 accounts can no longer sync. Existing local data is preserved. Export any data you need before removing this account, as removing it deletes its local address books, calendars and task lists. Add an Etebase account to continue syncing.</string>
-    <string name="sync_error_generic">Sync failed (%s)</string>
     <string name="sync_error_calendar">Calendar sync failed (%s)</string>
     <string name="sync_error_contacts">Contacts sync failed (%s)</string>
     <string name="sync_error_tasks">Tasks sync failed (%s)</string>
-    <string name="sync_error">Error while %s</string>
     <string name="sync_error_integrity">Integrity error while %s</string>
-    <string name="sync_error_http_dav">Server error while %s</string>
-    <string name="sync_error_unavailable">Could not connect to server while %s</string>
-    <string name="sync_error_local_storage">Database error while %s</string>
     <string name="sync_error_journal_readonly">Journal is read only</string>
-    <string name="sync_error_permission_denied">Permission denied: %s</string>
     <string name="sync_phase_prepare">preparing synchronization</string>
     <string name="sync_phase_journals">syncronizing journals</string>
     <string name="sync_phase_prepare_fetch">preparing for fetch</string>
@@ -522,7 +521,6 @@
     <string name="sync_phase_apply_local_entries">reapplying local entries</string>
     <string name="sync_phase_push_entries">pushing entries</string>
     <string name="sync_phase_post_processing">post processing</string>
-    <string name="sync_error_unauthorized">Authentication failed</string>
     <string name="sync_error_user_inactive">User is inactive</string>
     <string name="sync_successfully_calendar">Calendar \"%s\" modified (%s)</string>
     <string name="sync_successfully_contacts">Contacts modified (%s)</string>

@@ -42,9 +42,6 @@ class ContactsSyncManager @Throws(ContactsStorageException::class)
 constructor(context: Context, account: Account, settings: AccountSettings, extras: Bundle, authority: String, private val provider: ContentProviderClient, result: SyncResult, localAddressBook: LocalAddressBook) : SyncManager<LocalAddress>(context, account, settings, extras, authority, result, localAddressBook.url, CollectionType.ADDRESS_BOOK, localAddressBook.mainAccount.name) {
     private val resourceDownloader: ResourceDownloader
 
-    protected override val syncErrorTitle: String
-        get() = context.getString(R.string.sync_error_contacts, account.name)
-
     protected override val syncSuccessfullyTitle: String
         get() = context.getString(R.string.sync_successfully_contacts, account.name)
 

@@ -8,10 +8,13 @@
 
 package com.ciphwren.android.ui.setup
 
+import android.accounts.Account
+import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.widget.ProgressBar
 import android.os.Bundle
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.BundleCompat
 import androidx.fragment.app.DialogFragment
@@ -19,8 +22,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ciphwren.android.AccountSettings
+import com.ciphwren.android.InvalidAccountException
 import com.ciphwren.android.R
 import com.ciphwren.android.log.Logger
+import com.ciphwren.android.syncadapter.SyncProblemNotification
+import com.ciphwren.android.syncadapter.requestSync
 import com.ciphwren.android.ui.setup.BaseConfigurationFinder.Configuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -59,14 +66,38 @@ class DetectConfigurationFragment : DialogFragment() {
                     .add(NothingDetectedFragment.newInstance(data.error!!.localizedMessage ?: data.error.toString()), null)
                     .commitAllowingStateLoss()
         } else {
-            Logger.log.info("Found Etebase account account")
-            parentFragmentManager.beginTransaction()
-                    .replace(android.R.id.content, CreateAccountFragment.newInstance(data))
-                    .addToBackStack(null)
-                    .commitAllowingStateLoss()
+            val account = BundleCompat.getParcelable(requireArguments(), ARG_ACCOUNT, Account::class.java)
+            if (account != null)
+                logInAgain(account, data)
+            else {
+                Logger.log.info("Found Etebase account account")
+                parentFragmentManager.beginTransaction()
+                        .replace(android.R.id.content, CreateAccountFragment.newInstance(data))
+                        .addToBackStack(null)
+                        .commitAllowingStateLoss()
+            }
         }
 
         dismissAllowingStateLoss()
+    }
+
+    /** Stores the session of the new login in the existing [account] and syncs it. */
+    private fun logInAgain(account: Account, data: Configuration) {
+        val activity = requireActivity()
+        val context = activity.applicationContext
+        try {
+            AccountSettings(context, account).etebaseSession = data.etebaseSession
+        } catch (e: InvalidAccountException) {
+            Logger.log.warning("Can't store the new session of $account: the account was removed")
+            activity.finish()
+            return
+        }
+        Logger.log.info("Logged in to $account again")
+        SyncProblemNotification.cancelAll(context, account)
+        requestSync(context, account)
+        Toast.makeText(context, R.string.login_again_done, Toast.LENGTH_SHORT).show()
+        activity.setResult(Activity.RESULT_OK)
+        activity.finish()
     }
 
     class NothingDetectedFragment : DialogFragment() {
@@ -97,11 +128,14 @@ class DetectConfigurationFragment : DialogFragment() {
 
     companion object {
         private const val ARG_LOGIN_CREDENTIALS = "credentials"
+        private const val ARG_ACCOUNT = "account"
 
-        fun newInstance(credentials: LoginCredentials): DetectConfigurationFragment {
+        /** Logs in with [credentials]; to the existing [account] again when it isn't null, else to add an account. */
+        fun newInstance(credentials: LoginCredentials, account: Account?): DetectConfigurationFragment {
             val frag = DetectConfigurationFragment()
-            val args = Bundle(1)
+            val args = Bundle(2)
             args.putParcelable(ARG_LOGIN_CREDENTIALS, credentials)
+            args.putParcelable(ARG_ACCOUNT, account)
             frag.arguments = args
             return frag
         }

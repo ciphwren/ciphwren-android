@@ -22,7 +22,6 @@ import com.ciphwren.android.*
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalTaskList
-import com.ciphwren.android.syncstatus.SyncResultKind
 import com.ciphwren.android.syncstatus.SyncStatusStore
 import org.dmfs.tasks.contract.TaskContract
 import java.util.*
@@ -38,8 +37,7 @@ class TasksSyncAdapterService: SyncAdapterService() {
             context: Context,
             private val name: ProviderName
     ): SyncAdapter(context) {
-        override fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) =
-                recordSyncFailureOfType(account, CollectionType.TASKS, kind, startedAt)
+        override val collectionType = CollectionType.TASKS
 
         override fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
 

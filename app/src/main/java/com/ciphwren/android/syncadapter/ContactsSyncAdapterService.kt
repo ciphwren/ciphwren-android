@@ -30,6 +30,17 @@ class ContactsSyncAdapterService : SyncAdapterService() {
 
 
     private class ContactsSyncAdapter(context: Context) : SyncAdapterService.SyncAdapter(context) {
+        override val collectionType = CollectionType.ADDRESS_BOOK
+
+        /** [account] is the account of one address book: its main account is the Ciphwren account. */
+        override fun mainAccount(account: Account): Account? =
+                try {
+                    LocalAddressBook(context, account, null).mainAccount
+                } catch (e: IllegalStateException) {
+                    Logger.log.log(Level.WARNING, "Address book $account has no main account", e)
+                    null
+                }
+
         /** [account] is the account of one address book, so this records the failure for its collection. */
         override fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) {
             try {

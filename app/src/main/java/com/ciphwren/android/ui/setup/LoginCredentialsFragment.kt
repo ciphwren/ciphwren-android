@@ -8,6 +8,7 @@
 
 package com.ciphwren.android.ui.setup
 
+import android.accounts.Account
 import android.content.Intent
 import android.os.Bundle
 import android.transition.TransitionManager
@@ -17,6 +18,8 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckedTextView
 import android.widget.EditText
+import android.widget.TextView
+import androidx.core.os.BundleCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.replace
@@ -39,6 +42,10 @@ class LoginCredentialsFragment : Fragment() {
     internal var initialPassword: String? = null
     internal var initialServer: String? = null
 
+    /** The existing account to log in to again; null when adding an account. */
+    private val reauthAccount: Account?
+        get() = arguments?.let { BundleCompat.getParcelable(it, ARG_ACCOUNT, Account::class.java) }
+
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val v = inflater.inflate(R.layout.login_credentials_fragment, container, false)
@@ -47,7 +54,15 @@ class LoginCredentialsFragment : Fragment() {
         editUrlPassword = v.findViewById<TextInputLayout>(R.id.url_password)
         serverSettings = ServerSettings(v)
 
-        if (savedInstanceState == null) {
+        val reauthAccount = reauthAccount
+        if (reauthAccount != null) {
+            // the same user on the same server: only the password can change
+            v.findViewById<TextView>(R.id.login_headline).text = getString(R.string.login_again_headline, reauthAccount.name)
+            editUserName.setText(requireArguments().getString(ARG_USER_NAME))
+            editUserName.isEnabled = false
+            serverSettings.hide()
+            v.findViewById<View>(R.id.create_account).visibility = View.INVISIBLE
+        } else if (savedInstanceState == null) {
             editUserName.setText(initialUsername ?: "")
             editUrlPassword.editText?.setText(initialPassword ?: "")
             serverSettings.setInitial(initialServer)
@@ -73,7 +88,7 @@ class LoginCredentialsFragment : Fragment() {
         login.setOnClickListener {
             val credentials = validateLoginData()
             if (credentials != null)
-                DetectConfigurationFragment.newInstance(credentials).show(parentFragmentManager, null)
+                DetectConfigurationFragment.newInstance(credentials, reauthAccount).show(parentFragmentManager, null)
         }
 
         return v
@@ -109,12 +124,28 @@ class LoginCredentialsFragment : Fragment() {
             editUrlPassword.error = null
         }
 
-        val uri = serverSettings.parse()
+        // logging in again keeps the account's server
+        val uri = arguments?.getString(ARG_SERVER)?.let { URI(it) } ?: serverSettings.parse()
 
         return if (valid && uri != null) LoginCredentials(uri, userName, password) else null
     }
 
     companion object {
+        private const val ARG_ACCOUNT = "account"
+        private const val ARG_USER_NAME = "user_name"
+        private const val ARG_SERVER = "server"
+
+        /** Logs in to the existing [account] (the user [userName] on [server]) again. */
+        fun reauthenticate(account: Account, userName: String, server: URI): LoginCredentialsFragment {
+            val ret = LoginCredentialsFragment()
+            ret.arguments = Bundle(3).apply {
+                putParcelable(ARG_ACCOUNT, account)
+                putString(ARG_USER_NAME, userName)
+                putString(ARG_SERVER, server.toString())
+            }
+            return ret
+        }
+
         fun newInstance(initialUsername: String?, initialPassword: String?, initialServer: String?): LoginCredentialsFragment {
             val ret = LoginCredentialsFragment()
             ret.initialUsername = initialUsername
@@ -139,6 +170,7 @@ internal fun Fragment.openHostedSignup() {
  * enters a server there.
  */
 internal class ServerSettings(v: View) {
+    private val defaultServer: View = v.findViewById(R.id.server_default)
     private val showAdvanced: CheckedTextView = v.findViewById(R.id.show_advanced)
     private val advancedLayout: View = v.findViewById(R.id.advanced_layout)
     private val server: EditText = v.findViewById(R.id.server)
@@ -156,6 +188,14 @@ internal class ServerSettings(v: View) {
         val text = initialServer ?: BuildConfig.DEBUG_REMOTE_URL ?: ""
         server.setText(text)
         showAdvanced.isChecked = text.isNotBlank()
+        updateVisibility()
+    }
+
+    /** Hides the server choice: for logging in to an existing account again, which keeps its server. */
+    fun hide() {
+        showAdvanced.isChecked = false
+        defaultServer.visibility = View.GONE
+        showAdvanced.visibility = View.GONE
         updateVisibility()
     }
 

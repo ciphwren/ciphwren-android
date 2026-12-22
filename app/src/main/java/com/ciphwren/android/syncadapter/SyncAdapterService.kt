@@ -29,9 +29,8 @@ import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.syncstatus.SyncResultKind
 import com.ciphwren.android.syncstatus.SyncStatusStore
+import com.ciphwren.android.syncstatus.logLevel
 import com.ciphwren.android.ui.AccountActivity
-import com.ciphwren.android.ui.DebugInfoActivity
-import com.ciphwren.android.ui.PermissionsActivity
 import com.ciphwren.android.utils.NotificationUtils
 import java.lang.Math.abs
 import java.util.*
@@ -46,21 +45,38 @@ abstract class SyncAdapterService : Service() {
     }
 
     abstract class SyncAdapter(context: Context) : AbstractThreadedSyncAdapter(context, false) {
-        private val syncErrorTitle: Int = R.string.sync_error_generic
-        private val notificationManager = SyncNotification(context, "refresh-collections", Constants.NOTIFICATION_REFRESH_COLLECTIONS)
+        /** The type of the collections this adapter syncs. */
+        protected abstract val collectionType: CollectionType
 
         abstract fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult)
+
+        /** The Ciphwren account a sync of [account] (the sync adapter's account) belongs to; null if it can't be found. */
+        protected open fun mainAccount(account: Account): Account? = account
 
         /**
          * Records [kind] in the sync status of the collections this sync of [account] (the sync adapter's
          * account) covers but hasn't synced since [startedAt]: for failures before or between collection syncs,
-         * which record their own outcome.
+         * which record their own outcome. By default these are the collections of [collectionType] of [account].
          */
-        protected abstract fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long)
+        protected open fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) {
+            SyncStatusStore.getInstance(context).recordFailedOfType(account.name, collectionType, kind, startedAt)
+        }
 
-        /** [recordSyncFailure] for the collections of [type] of the main account [account]. */
-        protected fun recordSyncFailureOfType(account: Account, type: CollectionType, kind: SyncResultKind, startedAt: Long) {
-            SyncStatusStore.getInstance(context).recordFailedOfType(account.name, type, kind, startedAt)
+        /**
+         * Logs, records and notifies a sync of [account] that failed as [kind] with [error] (null if the
+         * framework reported it without one) before or between collection syncs.
+         */
+        private fun onSyncFailed(account: Account, authority: String, kind: SyncResultKind, error: Throwable?, startedAt: Long) {
+            Logger.log.log(kind.logLevel, "$authority sync of $account failed: $kind", error)
+            recordSyncFailure(account, kind, startedAt)
+
+            val mainAccount = mainAccount(account) ?: return
+            // the collections just marked failed; none if the account has never been synced
+            val failures = SyncStatusStore.getInstance(context).account(mainAccount.name).ofType(collectionType)
+                    .filter { it.resultKind == kind }
+                    .maxOfOrNull { it.consecutiveFailures } ?: 1
+            SyncProblemNotification(context, mainAccount, collectionType)
+                    .showFailure(kind, failures, error, authority, R.string.sync_phase_journals)
         }
 
         override fun onPerformSync(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
@@ -69,8 +85,6 @@ abstract class SyncAdapterService : Service() {
 
             // required for dav4android (ServiceLoader)
             Thread.currentThread().contextClassLoader = context.classLoader
-
-            notificationManager.cancel()
 
             try {
                 // Android can start a second sync of the same account and authority while one runs (e.g.
@@ -81,63 +95,38 @@ abstract class SyncAdapterService : Service() {
                 }
             } catch (e: SecurityException) {
                 // Shouldn't be needed - not sure why it doesn't fail
+                Logger.log.log(Level.WARNING, "Security exception during $authority sync of $account", e)
                 onSecurityException(account, extras, authority, syncResult)
+                return
             } catch (e: EtebaseException.TemporaryServerException) {
                 syncResult.stats.numIoExceptions++
                 syncResult.delayUntil = Constants.DEFAULT_RETRY_DELAY
-                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
+                onSyncFailed(account, authority, SyncResultKind.of(e), e, startedAt)
+                return
             } catch (e: EtebaseException.Connection) {
                 syncResult.stats.numIoExceptions++
                 syncResult.delayUntil = Constants.DEFAULT_RETRY_DELAY
-                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
+                onSyncFailed(account, authority, SyncResultKind.of(e), e, startedAt)
+                return
             } catch (e: Exception) {
-                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
-                if (e is ContactsStorageException || e is CalendarStorageException || e is SQLiteException) {
-                    Logger.log.log(Level.SEVERE, "Couldn't prepare local journals", e)
+                // couldn't prepare the local collections
+                if (e is ContactsStorageException || e is CalendarStorageException || e is SQLiteException)
                     syncResult.databaseError = true
-                }
-
-                val syncPhase = R.string.sync_phase_journals
-                val title = context.getString(syncErrorTitle, account.name)
-
-                notificationManager.setThrowable(e)
-
-                val detailsIntent = notificationManager.detailsIntent
-                detailsIntent.putExtra(Constants.KEY_ACCOUNT, account)
-                if (e !is EtebaseException.Unauthorized) {
-                    detailsIntent.putExtra(DebugInfoActivity.KEY_AUTHORITY, authority)
-                    detailsIntent.putExtra(DebugInfoActivity.KEY_PHASE, syncPhase)
-                }
-
-                notificationManager.notify(title, context.getString(syncPhase))
+                onSyncFailed(account, authority, SyncResultKind.of(e), e, startedAt)
+                return
             } catch (e: OutOfMemoryError) {
-                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
-                val syncPhase = R.string.sync_phase_journals
-                val title = context.getString(syncErrorTitle, account.name)
-                notificationManager.setThrowable(e)
-                val detailsIntent = notificationManager.detailsIntent
-                detailsIntent.putExtra(Constants.KEY_ACCOUNT, account)
-                notificationManager.notify(title, context.getString(syncPhase))
+                onSyncFailed(account, authority, SyncResultKind.of(e), e, startedAt)
+                return
             }
+
+            // the collection syncs recorded their outcome: the notification goes once none of them has a problem
+            mainAccount(account)?.let { SyncProblemNotification(context, it, collectionType).cancelIfSolved() }
         }
 
         override fun onSecurityException(account: Account, extras: Bundle, authority: String, syncResult: SyncResult) {
             Logger.log.log(Level.WARNING, "Security exception when opening content provider for $authority")
             syncResult.databaseError = true
-            recordSyncFailure(account, SyncResultKind.PERMISSION_MISSING, System.currentTimeMillis())
-
-            val intent = Intent(context, PermissionsActivity::class.java)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-            val notify = NotificationUtils.newBuilder(context, NotificationUtils.CHANNEL_SYNC_ERRORS)
-                    .setSmallIcon(R.drawable.ic_error_light)
-                    .setLargeIcon(App.getLauncherBitmap(context))
-                    .setContentTitle(context.getString(R.string.sync_error_permissions))
-                    .setContentText(context.getString(R.string.sync_error_permissions_text))
-                    .setContentIntent(PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-                    .setCategory(NotificationCompat.CATEGORY_ERROR)
-                    .build()
-            NotificationUtils.notifyIfPermitted(context, null, Constants.NOTIFICATION_PERMISSIONS, notify)
+            onSyncFailed(account, authority, SyncResultKind.PERMISSION_MISSING, null, System.currentTimeMillis())
         }
 
         /**

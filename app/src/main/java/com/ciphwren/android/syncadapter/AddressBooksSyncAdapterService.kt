@@ -16,7 +16,6 @@ import com.ciphwren.android.*
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalAddressBook
-import com.ciphwren.android.syncstatus.SyncResultKind
 import com.ciphwren.android.syncstatus.SyncStatusStore
 import java.util.*
 import java.util.logging.Level
@@ -29,8 +28,7 @@ class AddressBooksSyncAdapterService : SyncAdapterService() {
 
 
     private class AddressBooksSyncAdapter(context: Context) : SyncAdapterService.SyncAdapter(context) {
-        override fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) =
-                recordSyncFailureOfType(account, CollectionType.ADDRESS_BOOK, kind, startedAt)
+        override val collectionType = CollectionType.ADDRESS_BOOK
 
         override fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
             val contactsProvider = context.contentResolver.acquireContentProviderClient(ContactsContract.AUTHORITY)
