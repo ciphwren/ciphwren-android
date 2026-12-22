@@ -47,11 +47,23 @@ class EtebaseLocalCache private constructor(context: Context, username: String) 
      * the account that synced them; an account recreated on the server under the same name has other keys.
      * Any account can read an empty cache.
      */
-    fun readableWith(colMgr: CollectionManager): Boolean = try {
-        collectionList(colMgr, withDeleted = true).forEach { it.col.close() }
-        true
-    } catch (e: EtebaseException.Encryption) {
-        false
+    fun readableWith(colMgr: CollectionManager): Boolean {
+        val cols = try {
+            fsCache.collectionList(colMgr)
+        } catch (e: EtebaseException.Encryption) {
+            return false
+        }
+        return try {
+            cols.forEach {
+                it.meta()
+                it.collectionType()
+            }
+            true
+        } catch (e: EtebaseException.Encryption) {
+            false
+        } finally {
+            cols.forEach { it.close() }
+        }
     }
 
     fun collectionGet(colMgr: CollectionManager, colUid: String): CachedCollection {

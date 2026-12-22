@@ -1,12 +1,15 @@
 package com.ciphwren.android.ui.etebase
 
 import android.accounts.Account
+import android.app.Dialog
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.IntentCompat
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
@@ -75,13 +78,33 @@ class CollectionActivity() : BaseActivity() {
 
     /** The collection can't be shown without its data on the phone: says why and closes the screen. */
     private fun showLoadError(message: String) {
-        AlertDialog.Builder(this)
-                .setIcon(R.drawable.ic_error_dark)
-                .setTitle(R.string.loading_error_title)
-                .setMessage(getString(R.string.account_cache_unreadable, message))
-                .setPositiveButton(android.R.string.ok, null)
-                .setOnDismissListener { finish() }
-                .show()
+        // after a rotation the error is delivered again while the restored dialog is still shown
+        if (supportFragmentManager.findFragmentByTag(LoadErrorFragment.TAG) == null)
+            LoadErrorFragment.newInstance(message).show(supportFragmentManager, LoadErrorFragment.TAG)
+    }
+
+    class LoadErrorFragment : DialogFragment() {
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+                AlertDialog.Builder(requireActivity())
+                        .setIcon(R.drawable.ic_error_dark)
+                        .setTitle(R.string.loading_error_title)
+                        .setMessage(getString(R.string.account_cache_unreadable, requireArguments().getString(ARG_MESSAGE)))
+                        .setPositiveButton(android.R.string.ok) { _, _ -> requireActivity().finish() }
+                        .create()
+
+        override fun onCancel(dialog: DialogInterface) {
+            super.onCancel(dialog)
+            requireActivity().finish()
+        }
+
+        companion object {
+            const val TAG = "loadError"
+            private const val ARG_MESSAGE = "message"
+
+            fun newInstance(message: String) = LoadErrorFragment().apply {
+                arguments = Bundle(1).apply { putString(ARG_MESSAGE, message) }
+            }
+        }
     }
 
     companion object {

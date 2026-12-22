@@ -168,27 +168,46 @@ class DetectionViewModel : ViewModel() {
 
     /**
      * Fails [config] when its login can't read what [account] cached on the phone: the account on the
-     * server has other encryption keys (it was recreated under the same name). Its session isn't stored then.
+     * server has other encryption keys (it was recreated under the same name). Its session isn't stored then,
+     * so it is logged out on the server.
      */
     private fun checkSameKeys(context: Context, account: Account, config: Configuration) {
-        val readable = try {
-            val httpClient = HttpClient.Builder(context).build().okHttpClient
+        val httpClient = HttpClient.Builder(context).build().okHttpClient
+        config.error = try {
             createClient(httpClient, config.url.toString()).use { client ->
                 EtebaseAccount.restore(client, config.etebaseSession!!, null)
             }.use { etebase ->
-                etebase.collectionManager().use { colMgr ->
-                    val cache = EtebaseLocalCache.getInstance(context, account.name)
-                    synchronized(cache) { cache.readableWith(colMgr) }
+                val refusal = try {
+                    val readable = etebase.collectionManager().use { colMgr ->
+                        val cache = EtebaseLocalCache.getInstance(context, account.name)
+                        synchronized(cache) { cache.readableWith(colMgr) }
+                    }
+                    if (readable)
+                        null
+                    else {
+                        Logger.log.warning("The new login of $account has other encryption keys than its cache")
+                        OtherKeysException(context.getString(R.string.login_again_other_keys, account.name))
+                    }
+                } catch (e: EtebaseException) {
+                    Logger.log.warning("Couldn't read the cache of $account with the new login: $e")
+                    e
                 }
+                if (refusal != null)
+                    logOut(etebase)
+                refusal
             }
         } catch (e: EtebaseException) {
-            Logger.log.warning("Couldn't read the cache of $account with the new login: $e")
-            config.error = e
-            return
+            Logger.log.warning("Couldn't restore the new login of $account: $e")
+            e
         }
-        if (!readable) {
-            Logger.log.warning("The new login of $account has other encryption keys than its cache")
-            config.error = OtherKeysException(context.getString(R.string.login_again_other_keys, account.name))
+    }
+
+    /** Ends the refused session on the server; if that fails, it is left unused. */
+    private fun logOut(etebase: EtebaseAccount) {
+        try {
+            etebase.logout()
+        } catch (e: EtebaseException) {
+            Logger.log.warning("Couldn't log out the refused session: $e")
         }
     }
 
