@@ -3,6 +3,7 @@
 <resources>
     <color name="cw_primary">#13C2C2</color>
     <color name="cw_on_primary">#081726</color>
+    <color name="cw_primary_inverse">#0E7C86</color>
 
     <color name="cw_background">#0B1F33</color>
     <color name="cw_surface">#102A3F</color>
