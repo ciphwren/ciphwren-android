@@ -1,6 +1,14 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
+## Unreleased
+* New look (Material 3). The account screen shows whether sync works: last sync or the last problem, the server, how many contacts, events and tasks are synced, and per collection its count, whether it is shared, and any sync problem. The sync status is kept only on the phone.
+* Without a tasks app, the account screen explains how to use Tasks.org: it can connect to your Ciphwren server directly through its EteSync account.
+* An event, task or contact now shows all its details, and its History lists what changed in each version ("Location: Room 4 → Room 7"). Tap a version to see it or restore it; the raw text is under "Show source".
+* Security fingerprints are also shown as six words that two people can read to each other, when showing your own fingerprint, a member's, when inviting someone and when accepting an invitation.
+* Quick Settings tile "Ciphwren" to sync all accounts and see the last sync, and long-press shortcuts "Sync all accounts now" and "Show invitations" on the app icon.
+* Sync problems now say what is wrong and offer a fix: "Log in again" when the server no longer accepts the login, "Grant permission", or "Retry" after repeated connection problems. Logging in again refuses an account that was recreated on the server with other encryption keys.
+
 ## Version 3.1.1
 * The project moved to the ciphwren organisation on GitHub: github.com/ciphwren/ciphwren-android
 * The app can be rebuilt from its source code byte for byte, which F-Droid needs to publish it.
