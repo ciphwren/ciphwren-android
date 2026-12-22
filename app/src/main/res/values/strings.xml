@@ -159,6 +159,19 @@
 
     <string name="show_fingperprint_title">My Fingerprint</string>
 
+    <!-- sync status (kept on the phone only) -->
+    <string name="sync_status_last_sync">Last sync: %s</string>
+    <string name="sync_status_problem">Sync problem %1$s: %2$s</string>
+    <string name="sync_status_never">Not synced yet</string>
+    <string name="sync_status_just_now">just now</string>
+    <string name="sync_result_success">Synced</string>
+    <string name="sync_result_network">No connection to the server</string>
+    <string name="sync_result_server_temporary">The server is temporarily unavailable</string>
+    <string name="sync_result_authentication_failed">The server didn\'t accept the login</string>
+    <string name="sync_result_permission_missing">Ciphwren is missing a permission</string>
+    <string name="sync_result_conflict">Some changes were rejected or discarded</string>
+    <string name="sync_result_other">An error occurred</string>
+
     <!-- ViewCollection -->
     <string name="change_journal_title">Change Journal</string>
     <string name="tasks_not_showing">* Log is only shown if a task provider is installed.</string>
