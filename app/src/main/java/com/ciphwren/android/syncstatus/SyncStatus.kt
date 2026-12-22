@@ -66,4 +66,14 @@ data class AccountSyncStatus(
     fun collection(collectionUid: String): CollectionSyncStatus? = collections.find { it.collectionUid == collectionUid }
 
     fun ofType(type: CollectionType): List<CollectionSyncStatus> = collections.filter { it.type == type }
+
+    /**
+     * The items per type in the collections [collectionUids] (those the account has now), from the counts of
+     * their last completed syncs. Types without any counted collection are left out.
+     */
+    fun itemTotals(collectionUids: Set<String>): Map<CollectionType, Long> =
+            collections.filter { it.collectionUid in collectionUids }
+                    .mapNotNull { record -> record.itemCount?.let { record.type to it } }
+                    .groupBy({ it.first }, { it.second })
+                    .mapValues { (_, counts) -> counts.sum() }
 }

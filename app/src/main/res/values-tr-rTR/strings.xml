@@ -269,7 +269,6 @@
     <string name="tasks_not_showing">* Günlük kaydı yalnızca bir görev sağlayıcı kuruluysa gösterilir.</string>
     <string name="change_journal_title">Günlüğü Değiştir</string>
     <string name="show_fingperprint_title">Parmak İzim</string>
-    <string name="account_tasks_not_showing">* Görevler eşzamanlanmıyor (bir sağlayıcı kurun)</string>
     <string name="account_click_install_tasks">OpenTasks kurmak için buraya tıklayın!</string>
     <string name="account_showcase_view_collection">Koleksiyonu görüntülemek için bir ögeye tıklayabilirsiniz. Oradan günlüğü görüntüleyebilir, içe aktarabilir ve çok daha fazlasını yapabilirsiniz...</string>
     <string name="account_delete_collection_last_text">Son koleksiyonun silinmesine izin verilmiyor, lütfen bunu silmek istiyorsanız yeni bir tane oluşturun.</string>

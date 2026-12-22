@@ -156,14 +156,13 @@
     <string name="account_delete_collection_last_text">Deleting the last collection is not allowed, please create a new one if you\'d like to delete this one.</string>
     <string name="account_showcase_view_collection">You can click on an item to view the collection. From there you can view the journal, import, and much more...</string>
     <string name="account_click_install_tasks">Click here to install OpenTasks!</string>
-    <string name="account_tasks_not_showing">* Not syncing tasks (install a provider)</string>
 
     <string name="show_fingperprint_title">My Fingerprint</string>
 
     <!-- sync status (kept on the phone only) -->
     <string name="sync_status_last_sync">Last sync: %s</string>
     <string name="sync_status_problem">Sync problem %1$s: %2$s</string>
-    <string name="sync_status_never">Not synced yet</string>
+    <string name="sync_status_never">First sync pending</string>
     <string name="sync_status_just_now">just now</string>
     <string name="sync_result_success">Synced</string>
     <string name="sync_result_network">No connection to the server</string>
@@ -172,6 +171,43 @@
     <string name="sync_result_permission_missing">Ciphwren is missing a permission</string>
     <string name="sync_result_conflict">Some changes were rejected or discarded</string>
     <string name="sync_result_other">An error occurred</string>
+
+    <!-- AccountActivity -->
+    <string name="account_encrypted">End-to-end encrypted</string>
+    <string name="account_first_sync_running">First sync running…</string>
+    <string name="account_server">Server: %s</string>
+    <plurals name="account_contacts">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
+    <plurals name="account_events">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+    <plurals name="account_tasks">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+    <string name="account_no_collections">None yet</string>
+    <string name="account_collection_not_synced">Not synced yet</string>
+    <string name="account_collection_shared">Shared</string>
+    <string name="account_collection_shared_description">Shared with you by its owner</string>
+    <string name="account_collection_shared_by_user_description">Shared with other users</string>
+    <string name="account_collection_read_only">Read-only</string>
+    <string name="account_tasksorg_title">Your tasks in Tasks.org</string>
+    <string name="account_tasksorg_text">Ciphwren speaks the same protocol as Tasks.org\'s EteSync account, so Tasks.org can sync the task lists of this account with your server directly, still end-to-end encrypted.</string>
+    <string name="account_tasksorg_connect_title">Connect Tasks.org directly</string>
+    <string name="account_tasksorg_steps_title">After installing it:</string>
+    <string name="account_tasksorg_step_account">1. In Tasks.org, add an account and choose EteSync.</string>
+    <string name="account_tasksorg_step_server">2. Open the advanced settings and enter this server URL:</string>
+    <string name="account_tasksorg_step_login">3. Enter your username %s and your password.</string>
+    <string name="account_tasksorg_one_of_two">Use one of the two ways: Ciphwren also syncs your task lists into Tasks.org by itself, so with the EteSync account added as well every task shows up twice. If you use the EteSync account, turn off task sync for this account in Android\'s account settings.</string>
+    <string name="account_tasksorg_subscription">The Google Play version of Tasks.org needs a Tasks.org subscription for EteSync sync, connected directly or through Ciphwren; the F-Droid version includes it for free.</string>
+    <string name="account_expanded">Expanded</string>
+    <string name="account_collapsed">Collapsed</string>
+    <string name="account_copy_server_url">Copy server URL</string>
+    <string name="account_server_url_clip_label">Server URL</string>
+    <string name="account_server_url_copied">Server URL copied</string>
 
     <!-- ViewCollection -->
     <string name="change_journal_title">Change Journal</string>

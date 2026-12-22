@@ -184,7 +184,6 @@
     <string name="trust_certificate_unknown_certificate_found">Ciphwren hat ein unbekanntes Zertifikat vorgefunden. Wollen Sie ihm vertrauen?</string>
     <string name="app_settings_log_verbose">Ausführliche Protokollierung</string>
     <string name="tasks_not_showing">* Das Protokoll wird nur angezeigt, wenn ein Aufgabenanbieter installiert ist.</string>
-    <string name="account_tasks_not_showing">* Aufgaben werden nicht synchronisiert (installieren Sie einen Anbieter)</string>
     <string name="app_settings_prefer_tasksorg_off">Synchronisiert Aufgaben mit OpenTasks, falls verfügbar</string>
     <string name="app_settings_prefer_tasksorg_on">Synchronisiert Aufgaben mit Tasks.org, falls verfügbar</string>
     <string name="app_settings_prefer_tasksorg">Aufgabenanbieter Tasks.org bevorzugen</string>

@@ -12,33 +12,40 @@ import android.accounts.Account
 import android.accounts.AccountManager
 import android.content.*
 import android.content.ContentResolver.SYNC_OBSERVER_TYPE_ACTIVE
-import android.net.Uri
+import android.content.res.ColorStateList
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.provider.CalendarContract
 import android.provider.ContactsContract
-import android.text.TextUtils
 import android.view.*
-import android.widget.*
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
+import at.bitfire.ical4android.TaskProvider
 import at.bitfire.ical4android.TaskProvider.Companion.TASK_PROVIDERS
 import at.bitfire.vcard4android.ContactsStorageException
 import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.CollectionManager
 import com.etebase.client.EtebaseException
+import com.etebase.client.FetchOptions
 import com.etebase.client.InternalException
 import com.ciphwren.android.*
 import com.ciphwren.android.Constants.*
+import com.ciphwren.android.databinding.AccountCollectionRowBinding
+import com.ciphwren.android.databinding.AccountSectionBinding
+import com.ciphwren.android.databinding.AccountTasksorgSetupBinding
+import com.ciphwren.android.databinding.ActivityAccountBinding
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalAddressBook
@@ -46,11 +53,15 @@ import com.ciphwren.android.resource.LocalCalendar
 import com.ciphwren.android.syncadapter.requestSync
 import com.ciphwren.android.syncstatus.AccountSyncStatus
 import com.ciphwren.android.syncstatus.SyncStatusStore
+import com.ciphwren.android.syncstatus.relativeTime
 import com.ciphwren.android.syncstatus.statusLine
+import com.ciphwren.android.syncstatus.text
 import com.ciphwren.android.ui.etebase.CollectionActivity
 import com.ciphwren.android.ui.etebase.InvitationsActivity
 import com.ciphwren.android.utils.HintManager
 import com.ciphwren.android.utils.HintPopup
+import com.ciphwren.android.utils.TaskProviderHandling
+import com.ciphwren.android.utils.openAppInStore
 import com.ciphwren.android.utils.packageInstalled
 import com.google.android.material.snackbar.Snackbar
 import androidx.lifecycle.viewModelScope
@@ -59,28 +70,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.logging.Level
 
-class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMenu.OnMenuItemClickListener, Refreshable {
+/**
+ * The home screen of an account: a card with its sync status (kept on the phone only), then its collections
+ * by type. Without a tasks app, the tasks section offers Tasks.org, which can also connect to the server itself.
+ */
+class AccountActivity : BaseActivity(), Refreshable {
     private val model: AccountInfoViewModel by viewModels()
 
     private lateinit var account: Account
     private lateinit var settings: AccountSettings
+    private lateinit var binding: ActivityAccountBinding
+    private lateinit var tasksOrgSetup: AccountTasksorgSetupBinding
     private var accountInfo: AccountInfo? = null
     private lateinit var syncStatus: LiveData<AccountSyncStatus>
-
-    internal var listCalDAV: ListView? = null
-    internal var listCardDAV: ListView? = null
-    internal var listTaskDAV: ListView? = null
-
-    internal val openTasksPackage = "org.dmfs.tasks"
-    internal val tasksOrgPackage = "org.tasks"
-
-    private val onItemClickListener = AdapterView.OnItemClickListener { parent, view, position, _ ->
-        val list = parent as ListView
-        val adapter = list.adapter as ArrayAdapter<*>
-        val info = adapter.getItem(position) as CollectionListItemInfo
-
-        startActivity(CollectionActivity.newIntent(this@AccountActivity, account, info.uid))
-    }
+    /** The server URL; null if the account has none (it's invalid then). */
+    private var serverUrl: String? = null
+    /** Whether the user opened the Tasks.org steps while Tasks.org is already the tasks app. */
+    private var tasksOrgStepsOpened = false
+    /** The rows shown per type, by collection UID; updated in place so that screen reader focus stays. */
+    private val rowViews = CollectionType.entries.associateWith { LinkedHashMap<String, AccountCollectionRowBinding>() }
 
     private fun showFingerprint() {
         val context = this
@@ -114,71 +122,80 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
         account = IntentCompat.getParcelableExtra(intent, EXTRA_ACCOUNT, Account::class.java)!!
         title = account.name
         settings = AccountSettings(this, account)
-
-        setContentView(R.layout.activity_account)
-
-        val icMenu = ContextCompat.getDrawable(this, R.drawable.ic_menu_light)
-
-        // CardDAV toolbar
-        val tbCardDAV = findViewById<View>(R.id.carddav_menu) as Toolbar
-        tbCardDAV.overflowIcon = icMenu
-        tbCardDAV.inflateMenu(R.menu.carddav_actions)
-        tbCardDAV.setOnMenuItemClickListener(this)
-        tbCardDAV.setTitle(R.string.settings_carddav)
-
-        // CalDAV toolbar
-        val tbCalDAV = findViewById<View>(R.id.caldav_menu) as Toolbar
-        tbCalDAV.overflowIcon = icMenu
-        tbCalDAV.inflateMenu(R.menu.caldav_actions)
-        tbCalDAV.setOnMenuItemClickListener(this)
-        tbCalDAV.setTitle(R.string.settings_caldav)
-
-        // TaskDAV toolbar
-        val tbTaskDAV = findViewById<View>(R.id.taskdav_menu) as Toolbar
-        tbTaskDAV.overflowIcon = icMenu
-        tbTaskDAV.inflateMenu(R.menu.taskdav_actions)
-        tbTaskDAV.setOnMenuItemClickListener(this)
-        tbTaskDAV.setTitle(R.string.settings_taskdav)
-        if (!packageInstalled(this, tasksOrgPackage)) {
-            val tasksInstallMenuItem = tbTaskDAV.menu.findItem(R.id.install_tasksorg)
-            tasksInstallMenuItem.setVisible(true)
-        }
-        if (!packageInstalled(this, openTasksPackage)) {
-            val tasksInstallMenuItem = tbTaskDAV.menu.findItem(R.id.install_opentasks)
-            tasksInstallMenuItem.setVisible(true)
+        serverUrl = try {
+            settings.uri.toString()
+        } catch (e: InvalidAccountException) {
+            null
         }
 
-        // load CardDAV/CalDAV journals
+        binding = ActivityAccountBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        val canCreate = !settings.isEteSync1Account
+        for (type in CollectionType.entries) {
+            val section = section(type)
+            section.title.setText(when (type) {
+                CollectionType.ADDRESS_BOOK -> R.string.settings_carddav
+                CollectionType.CALENDAR -> R.string.settings_caldav
+                CollectionType.TASKS -> R.string.settings_taskdav
+            })
+            section.create.contentDescription = getString(when (type) {
+                CollectionType.ADDRESS_BOOK -> R.string.create_addressbook
+                CollectionType.CALENDAR -> R.string.create_calendar
+                CollectionType.TASKS -> R.string.create_tasklist
+            })
+            section.create.visibility = if (canCreate) View.VISIBLE else View.GONE
+            section.create.setOnClickListener {
+                startActivity(CollectionActivity.newCreateCollectionIntent(this, account, etebaseType(type)))
+            }
+        }
+
+        tasksOrgSetup = AccountTasksorgSetupBinding.inflate(layoutInflater, binding.tasks.notice, true)
+        tasksOrgSetup.install.setOnClickListener { openAppInStore(this, TASKS_ORG_PACKAGE) }
+        tasksOrgSetup.connect.setOnClickListener {
+            tasksOrgStepsOpened = !tasksOrgStepsOpened
+            accountInfo?.let { showTasksOrgSetup(it) }
+        }
+        tasksOrgSetup.serverUrl.text = serverUrl
+        tasksOrgSetup.serverUrlRow.visibility = if (serverUrl == null) View.GONE else View.VISIBLE
+        tasksOrgSetup.copyServerUrl.setOnClickListener { copyServerUrl() }
+        tasksOrgSetup.stepLogin.text = getString(R.string.account_tasksorg_step_login, account.name)
+
         model.initialize(applicationContext, account)
         model.observe(this) {
             updateUi(it)
         }
-        model.loadAccount()
 
         syncStatus = SyncStatusStore.getInstance(this).observe(account.name)
-        syncStatus.observe(this) { showSyncStatus(it) }
+        syncStatus.observe(this) { showSyncStatus() }
+        model.sharedOwnCollections.observe(this) { showSyncStatus() }
 
         if (settings.isEteSync1Account) {
-            tbCardDAV.menu.findItem(R.id.create_addressbook).isVisible = false
-            tbCalDAV.menu.findItem(R.id.create_calendar).isVisible = false
-            tbTaskDAV.menu.findItem(R.id.create_tasklist).isVisible = false
             showEteSync1Unsupported()
         } else if (!HintManager.getHintSeen(this, HINT_VIEW_COLLECTION)) {
-            HintPopup.show(tbCardDAV, R.string.account_showcase_view_collection)
+            HintPopup.show(binding.contacts.root, R.string.account_showcase_view_collection)
             HintManager.setHintSeen(this, HINT_VIEW_COLLECTION, true)
         }
     }
 
     override fun onResume() {
         super.onResume()
-        // the relative time of the last sync has moved on
-        syncStatus.value?.let { showSyncStatus(it) }
+        // a tasks app may have been installed or removed meanwhile
+        model.loadAccount()
+        // the relative times of the syncs have moved on
+        showSyncStatus()
     }
 
-    private fun showSyncStatus(status: AccountSyncStatus) {
-        val line = findViewById<TextView>(R.id.sync_status)
-        line.text = status.statusLine(this)
-        line.setTextColor(ContextCompat.getColor(this, if (status.latestProblem != null) R.color.cw_error else R.color.cw_text_secondary))
+    private fun section(type: CollectionType): AccountSectionBinding = when (type) {
+        CollectionType.ADDRESS_BOOK -> binding.contacts
+        CollectionType.CALENDAR -> binding.calendars
+        CollectionType.TASKS -> binding.tasks
+    }
+
+    private fun etebaseType(type: CollectionType): String = when (type) {
+        CollectionType.ADDRESS_BOOK -> ETEBASE_TYPE_ADDRESS_BOOK
+        CollectionType.CALENDAR -> ETEBASE_TYPE_CALENDAR
+        CollectionType.TASKS -> ETEBASE_TYPE_TASKS
     }
 
     private fun showEteSync1Unsupported() {
@@ -198,6 +215,12 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
             menu.findItem(R.id.show_fingerprint).isVisible = false
         }
         return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.install_tasksorg).isVisible = !packageInstalled(this, TASKS_ORG_PACKAGE)
+        menu.findItem(R.id.install_opentasks).isVisible = !packageInstalled(this, OPENTASKS_PACKAGE)
+        return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -220,54 +243,19 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
                 val intent = InvitationsActivity.newIntent(this, account)
                 startActivity(intent)
             }
+            R.id.install_tasksorg -> openAppInStore(this, TASKS_ORG_PACKAGE)
+            R.id.install_opentasks -> openAppInStore(this, OPENTASKS_PACKAGE)
             else -> return super.onOptionsItemSelected(item)
         }
         return true
     }
 
-    fun installPackage(packagename: String) {
-        val fdroidPackageName = "org.fdroid.fdroid"
-        val gplayPackageName = "com.android.vending"
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse(
-                    "https://f-droid.org/en/packages/$packagename/")
-        }
-        if (packageInstalled(this, fdroidPackageName)) {
-            intent.setPackage(fdroidPackageName)
-        } else if (packageInstalled(this, gplayPackageName)) {
-            intent.apply {
-                data = Uri.parse(
-                        "https://play.google.com/store/apps/details?id=$packagename")
-                setPackage(gplayPackageName)
-            }
-        }
-        startActivity(intent)
-    }
-
-    override fun onMenuItemClick(item: MenuItem): Boolean {
-        if (settings.isEteSync1Account) {
-            when (item.itemId) {
-                R.id.create_calendar, R.id.create_tasklist, R.id.create_addressbook -> return true
-            }
-        }
-        when (item.itemId) {
-            R.id.create_calendar -> {
-                startActivity(CollectionActivity.newCreateCollectionIntent(this@AccountActivity, account, ETEBASE_TYPE_CALENDAR))
-            }
-            R.id.create_tasklist -> {
-                startActivity(CollectionActivity.newCreateCollectionIntent(this@AccountActivity, account, ETEBASE_TYPE_TASKS))
-            }
-            R.id.create_addressbook -> {
-                startActivity(CollectionActivity.newCreateCollectionIntent(this@AccountActivity, account, ETEBASE_TYPE_ADDRESS_BOOK))
-            }
-            R.id.install_tasksorg ->  {
-                installPackage(tasksOrgPackage)
-            }
-            R.id.install_opentasks ->  {
-                installPackage(openTasksPackage)
-            }
-        }
-        return false
+    private fun copyServerUrl() {
+        val clipboard = ContextCompat.getSystemService(this, ClipboardManager::class.java)!!
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.account_server_url_clip_label), serverUrl))
+        // Android 13 and later confirm copies themselves.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+            Toast.makeText(this, R.string.account_server_url_copied, Toast.LENGTH_SHORT).show()
     }
 
     /* LOADERS AND LOADED DATA */
@@ -276,12 +264,23 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
         internal var carddav: ServiceInfo? = null
         internal var caldav: ServiceInfo? = null
         internal var taskdav: ServiceInfo? = null
+        /** The tasks app the account syncs with; null if none is installed. */
+        internal var taskProvider: TaskProvider.ProviderName? = null
 
         class ServiceInfo {
             internal var refreshing: Boolean = false
 
             internal var infos: List<CollectionListItemInfo>? = null
         }
+
+        internal fun service(type: CollectionType): ServiceInfo? = when (type) {
+            CollectionType.ADDRESS_BOOK -> carddav
+            CollectionType.CALENDAR -> caldav
+            CollectionType.TASKS -> taskdav
+        }
+
+        internal val refreshing: Boolean
+            get() = CollectionType.entries.any { service(it)?.refreshing == true }
     }
 
     override fun refresh() {
@@ -290,53 +289,140 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
 
     fun updateUi(info: AccountInfo) {
         accountInfo = info
-
-        if (info.carddav != null) {
-            val progress = findViewById<View>(R.id.carddav_refreshing) as ProgressBar
-            progress.visibility = if (info.carddav!!.refreshing) View.VISIBLE else View.GONE
-
-            listCardDAV = findViewById<View>(R.id.address_books) as ListView
-            listCardDAV!!.isEnabled = !info.carddav!!.refreshing
-            listCardDAV!!.setAlpha(if (info.carddav!!.refreshing) 0.5f else 1f)
-
-            val adapter = CollectionListAdapter(this, account)
-            adapter.addAll(info.carddav!!.infos!!)
-            listCardDAV!!.adapter = adapter
-            listCardDAV!!.onItemClickListener = onItemClickListener
+        for (type in CollectionType.entries) {
+            val service = info.service(type)
+            val section = section(type)
+            section.refreshing.visibility = if (service?.refreshing == true) View.VISIBLE else View.GONE
+            section.empty.visibility = if (service != null && service.infos.isNullOrEmpty()) View.VISIBLE else View.GONE
         }
+        showTasksOrgSetup(info)
+        showSyncStatus()
+    }
 
-        if (info.caldav != null) {
-            val progress = findViewById<View>(R.id.caldav_refreshing) as ProgressBar
-            progress.visibility = if (info.caldav!!.refreshing) View.VISIBLE else View.GONE
+    /** The Tasks.org offer: in full without a tasks app, behind a button with Tasks.org as the tasks app. */
+    private fun showTasksOrgSetup(info: AccountInfo) {
+        val noTasksApp = info.taskdav != null && info.taskProvider == null
+        val tasksOrgUsed = info.taskdav != null && info.taskProvider == TaskProvider.ProviderName.TasksOrg
+        binding.tasks.notice.visibility = if (noTasksApp || tasksOrgUsed) View.VISIBLE else View.GONE
+        tasksOrgSetup.connect.visibility = if (tasksOrgUsed) View.VISIBLE else View.GONE
+        tasksOrgSetup.card.visibility = if (noTasksApp || tasksOrgStepsOpened) View.VISIBLE else View.GONE
+        tasksOrgSetup.setupTitle.setText(if (noTasksApp) R.string.account_tasksorg_title else R.string.account_tasksorg_connect_title)
+        tasksOrgSetup.install.visibility = if (noTasksApp) View.VISIBLE else View.GONE
+        tasksOrgSetup.stepsTitle.visibility = if (noTasksApp) View.VISIBLE else View.GONE
+        ViewCompat.setStateDescription(tasksOrgSetup.connect,
+                getString(if (tasksOrgStepsOpened) R.string.account_expanded else R.string.account_collapsed))
+    }
 
-            listCalDAV = findViewById<View>(R.id.calendars) as ListView
-            listCalDAV!!.isEnabled = !info.caldav!!.refreshing
-            listCalDAV!!.setAlpha(if (info.caldav!!.refreshing) 0.5f else 1f)
+    /** Shows the status card and the rows, from the sync status record and the loaded collections. */
+    private fun showSyncStatus() {
+        val status = syncStatus.value ?: return
+        val info = accountInfo
 
-            val adapter = CollectionListAdapter(this, account)
-            adapter.addAll(info.caldav!!.infos!!)
-            listCalDAV!!.adapter = adapter
-            listCalDAV!!.onItemClickListener = onItemClickListener
+        val stateText = if (status.collections.isEmpty() && info?.refreshing == true)
+            getString(R.string.account_first_sync_running)
+        else
+            status.statusLine(this)
+        binding.syncState.text = stateText
+        binding.syncState.setTextColor(ContextCompat.getColor(this, if (status.latestProblem != null) R.color.cw_error else R.color.cw_text))
+
+        val collectionUids = CollectionType.entries.flatMap { type -> info?.service(type)?.infos.orEmpty().map { it.uid } }.toSet()
+        val totals = status.itemTotals(collectionUids)
+        val totalsText = CollectionType.entries.mapNotNull { type -> totals[type]?.let { itemCount(type, it) } }.joinToString(" · ")
+        binding.totals.text = totalsText
+        binding.totals.visibility = if (totalsText.isEmpty()) View.GONE else View.VISIBLE
+
+        val serverText = serverUrl?.let { getString(R.string.account_server, it) }
+        binding.server.text = serverText
+        binding.server.visibility = if (serverText == null) View.GONE else View.VISIBLE
+
+        binding.status.contentDescription = listOfNotNull(getString(R.string.account_encrypted), stateText, totalsText.ifEmpty { null }, serverText)
+                .joinToString(". ")
+
+        if (info != null)
+            for (type in CollectionType.entries)
+                showRows(type, info.service(type), status)
+    }
+
+    private fun itemCount(type: CollectionType, count: Long): String {
+        val plural = when (type) {
+            CollectionType.ADDRESS_BOOK -> R.plurals.account_contacts
+            CollectionType.CALENDAR -> R.plurals.account_events
+            CollectionType.TASKS -> R.plurals.account_tasks
         }
+        val quantity = count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        return resources.getQuantityString(plural, quantity, count)
+    }
 
-        if (info.taskdav != null) {
-            val progress = findViewById<View>(R.id.taskdav_refreshing) as ProgressBar
-            progress.visibility = if (info.taskdav!!.refreshing) View.VISIBLE else View.GONE
+    private fun showRows(type: CollectionType, service: AccountInfo.ServiceInfo?, status: AccountSyncStatus) {
+        val rows = section(type).rows
+        val shown = rowViews.getValue(type)
+        val infos = service?.infos.orEmpty()
 
-            listTaskDAV = findViewById<View>(R.id.tasklists) as ListView
-            listTaskDAV!!.isEnabled = !info.taskdav!!.refreshing
-            listTaskDAV!!.setAlpha(if (info.taskdav!!.refreshing) 0.5f else 1f)
-
-            val adapter = CollectionListAdapter(this, account)
-            adapter.addAll(info.taskdav!!.infos!!)
-            listTaskDAV!!.adapter = adapter
-            listTaskDAV!!.onItemClickListener = onItemClickListener
-
-            if (!packageInstalled(this, tasksOrgPackage) && !packageInstalled(this, openTasksPackage)) {
-                val opentasksWarning = findViewById<View>(R.id.taskdav_opentasks_warning)
-                opentasksWarning.visibility = View.VISIBLE
+        // remove the rows of collections that are gone, add rows for new ones, keep the others
+        val uids = infos.map { it.uid }.toSet()
+        shown.keys.filter { it !in uids }.forEach { uid -> rows.removeView(shown.remove(uid)!!.root) }
+        infos.forEachIndexed { index, info ->
+            val row = shown.getOrPut(info.uid) {
+                AccountCollectionRowBinding.inflate(layoutInflater, rows, false).also { row ->
+                    row.root.setOnClickListener {
+                        startActivity(CollectionActivity.newIntent(this, account, info.uid))
+                    }
+                }
             }
+            if (rows.getChildAt(index) !== row.root) {
+                rows.removeView(row.root)
+                rows.addView(row.root, index)
+            }
+            showRow(type, row, info, service?.refreshing == true, status)
         }
+    }
+
+    private fun showRow(type: CollectionType, row: AccountCollectionRowBinding, info: CollectionListItemInfo, refreshing: Boolean, status: AccountSyncStatus) {
+        val record = status.collection(info.uid)
+
+        val title = info.displayName.ifEmpty { info.uid }
+        row.title.text = title
+        row.description.text = info.description
+        row.description.visibility = if (info.description.isEmpty()) View.GONE else View.VISIBLE
+
+        if (type == CollectionType.ADDRESS_BOOK)
+            row.color.visibility = View.GONE
+        else
+            row.color.backgroundTintList = ColorStateList.valueOf(info.color ?: LocalCalendar.defaultColor)
+
+        val countText = when {
+            record == null -> getString(R.string.account_collection_not_synced)
+            record.itemCount != null -> itemCount(type, record.itemCount)
+            else -> null
+        }
+        row.count.text = countText
+        row.count.visibility = if (countText == null) View.GONE else View.VISIBLE
+
+        // Collections of other users are shared with this one; the user's own collections are shared
+        // when the server listed other members for them.
+        val sharedWithUser = !info.isAdmin
+        val sharedByUser = info.isAdmin && model.sharedOwnCollections.value.orEmpty().contains(info.uid)
+        row.shared.visibility = if (sharedWithUser || sharedByUser) View.VISIBLE else View.GONE
+        row.readOnly.visibility = if (info.isReadOnly) View.VISIBLE else View.GONE
+
+        val problemText = record?.takeIf { it.hasProblem }?.let {
+            getString(R.string.sync_status_problem, relativeTime(this, it.lastAttempt), getString(it.resultKind.text))
+        }
+        row.problem.text = problemText
+        row.problem.visibility = if (problemText == null) View.GONE else View.VISIBLE
+        row.failed.visibility = row.problem.visibility
+
+        row.root.contentDescription = listOfNotNull(
+                title,
+                info.description.ifEmpty { null },
+                countText,
+                if (sharedWithUser) getString(R.string.account_collection_shared_description) else null,
+                if (sharedByUser) getString(R.string.account_collection_shared_by_user_description) else null,
+                if (info.isReadOnly) getString(R.string.account_collection_read_only) else null,
+                problemText
+        ).joinToString(", ")
+        row.root.isEnabled = !refreshing
+        row.root.alpha = if (refreshing) 0.5f else 1f
     }
 
 
@@ -346,6 +432,12 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
         private lateinit var account: Account
         private var davService: AccountUpdateService.InfoBinder? = null
         private var syncStatusListener: Any? = null
+
+        private val sharedOwn = MutableLiveData<Set<String>>(emptySet())
+        /** The UIDs of the user's own collections that have other members, as far as the server told so far. */
+        val sharedOwnCollections: LiveData<Set<String>> = sharedOwn
+        /** The collections whose members were asked for already (successfully or not): one request each per screen. */
+        private val membersAsked = HashSet<String>()
 
         fun initialize(context: Context, account: Account) {
             if (::account.isInitialized)
@@ -364,7 +456,51 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
                     doLoad()
                 }
                 holder.value = info
+                loadMembers(info)
             }
+        }
+
+        /** Asks the server, while online, whether the user's own collections that weren't asked for yet have other members. */
+        private fun loadMembers(info: AccountActivity.AccountInfo) {
+            val uids = CollectionType.entries
+                    .flatMap { info.service(it)?.infos.orEmpty() }
+                    .filter { it.isAdmin && it.uid !in membersAsked }
+                    .map { it.uid }
+            if (uids.isEmpty() || !online())
+                return
+            membersAsked.addAll(uids)
+            viewModelScope.launch {
+                val shared = withContext(Dispatchers.IO) {
+                    val etebaseLocalCache = EtebaseLocalCache.getInstance(context, account.name)
+                    val colMgr = EtebaseLocalCache.getEtebase(context, HttpClient.sharedClient, AccountSettings(context, account)).collectionManager()
+                    uids.filter { uid -> hasOtherMembers(etebaseLocalCache, colMgr, uid) }
+                }
+                if (shared.isNotEmpty())
+                    sharedOwn.value = sharedOwn.value.orEmpty() + shared
+            }
+        }
+
+        private fun hasOtherMembers(etebaseLocalCache: EtebaseLocalCache, colMgr: CollectionManager, uid: String): Boolean = try {
+            val cached = synchronized(etebaseLocalCache) { etebaseLocalCache.collectionGet(colMgr, uid) }
+            cached.col.use { col ->
+                colMgr.memberManager(col).use { members ->
+                    // the user is one member; a second one means it's shared
+                    members.list(FetchOptions(limit = 2u)).data.size > 1
+                }
+            }
+        } catch (e: EtebaseException) {
+            // the badge is optional: no connection, collection gone meanwhile
+            Logger.log.fine("Couldn't list the members of $uid: $e")
+            false
+        } catch (e: InternalException) {
+            Logger.log.fine("Couldn't list the members of $uid: $e")
+            false
+        }
+
+        private fun online(): Boolean {
+            val cm = ContextCompat.getSystemService(context, ConnectivityManager::class.java)!!
+            val capabilities = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+            return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
         }
 
         override fun onCleared() {
@@ -469,6 +605,7 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
                 ContentResolver.isSyncActive(account, it.authority)
             }
             info.taskdav!!.infos = getCollections(etebaseLocalCache, colMgr, CollectionType.TASKS)
+            info.taskProvider = TaskProviderHandling.getWantedTaskSyncProvider(context)
 
             return info
         }
@@ -481,47 +618,7 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
     }
 
 
-    /* LIST ADAPTERS */
-
     data class CollectionListItemInfo(val uid: String, val enumType: CollectionType, val displayName: String, val description: String, val color: Int?, val isReadOnly: Boolean, val isAdmin: Boolean)
-
-    class CollectionListAdapter(context: Context, private val account: Account) : ArrayAdapter<CollectionListItemInfo>(context, R.layout.account_collection_item) {
-
-        override fun getView(position: Int, _v: View?, parent: ViewGroup): View {
-            var v = _v
-            if (v == null)
-                v = LayoutInflater.from(context).inflate(R.layout.account_collection_item, parent, false)
-
-            val info = getItem(position)!!
-
-            var tv = v!!.findViewById<View>(R.id.title) as TextView
-            tv.text = if (TextUtils.isEmpty(info.displayName)) info.uid else info.displayName
-
-            tv = v.findViewById<View>(R.id.description) as TextView
-            if (TextUtils.isEmpty(info.description))
-                tv.visibility = View.GONE
-            else {
-                tv.visibility = View.VISIBLE
-                tv.text = info.description
-            }
-
-            val vColor = v.findViewById<View>(R.id.color)
-            if (info.enumType == CollectionType.ADDRESS_BOOK) {
-                vColor.visibility = View.GONE
-            } else {
-                vColor.setBackgroundColor(info.color ?: LocalCalendar.defaultColor)
-            }
-
-            val readOnly = v.findViewById<View>(R.id.read_only)
-            readOnly.visibility = if (info.isReadOnly) View.VISIBLE else View.GONE
-
-            val shared = v.findViewById<View>(R.id.shared)
-            val isOwner = info.isAdmin
-            shared.visibility = if (isOwner) View.GONE else View.VISIBLE
-
-            return v
-        }
-    }
 
     /* USER ACTIONS */
 
@@ -570,6 +667,9 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
     companion object {
         val EXTRA_ACCOUNT = "account"
         private val HINT_VIEW_COLLECTION = "ViewCollection"
+
+        private const val OPENTASKS_PACKAGE = "org.dmfs.tasks"
+        private const val TASKS_ORG_PACKAGE = "org.tasks"
     }
 
 }

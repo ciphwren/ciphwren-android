@@ -238,7 +238,6 @@
     <string name="collection_members_add_error">Erro ao adicionar membro</string>
     <string name="login_username">Nome do usuário</string>
     <string name="login_enter_service_details">Digite os detalhes de acesso</string>
-    <string name="account_tasks_not_showing">* Não sincronizando tarefas (instale um provedor)</string>
     <string name="login_enter_encryption_details">Senha secreta de criptografia</string>
     <string name="about">Sobre</string>
     <string name="collection_members_error_user_not_found">Usuário (%s) não encontrado</string>
