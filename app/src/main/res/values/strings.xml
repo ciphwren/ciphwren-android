@@ -235,7 +235,7 @@
 
     <!-- JournalItemActivity -->
     <string name="journal_item_tab_details">Details</string>
-    <string name="journal_item_tab_revisions">Revisions</string>
+    <string name="journal_item_tab_history">History</string>
     <string name="journal_item_show_source">Show source</string>
     <string name="journal_item_attendees">Attendees</string>
     <string name="journal_item_reminders">Reminders</string>
@@ -334,6 +334,41 @@
     <string name="item_details_job_title">Job title</string>
     <string name="item_details_groups">Groups</string>
     <string name="item_details_members">Members</string>
+
+    <!-- item history -->
+    <string name="item_history_loading">Loading history…</string>
+    <string name="item_history_offline">The history is kept on the server. Connect to the internet and try again.</string>
+    <string name="item_history_error">Couldn\'t load the history: %s</string>
+    <string name="item_history_retry">Try again</string>
+    <string name="item_history_unknown_time">Unknown time</string>
+    <string name="item_history_created">Created</string>
+    <string name="item_history_deleted">Deleted</string>
+    <string name="item_history_other">Other changes</string>
+    <!-- a version that only changed things that aren't shown, such as the time it was saved -->
+    <string name="item_history_no_changes">No visible changes</string>
+    <string name="item_history_all_day_on">Now all day</string>
+    <string name="item_history_all_day_off">No longer all day</string>
+    <!-- %1$s: what changed (such as "Location"), %2$s: before, %3$s: after -->
+    <string name="item_history_changed">%1$s: %2$s → %3$s</string>
+    <string name="item_history_changed_only">%s changed</string>
+    <!-- %1$s: what was added (such as "Reminder"), %2$s: its value -->
+    <string name="item_history_added">%1$s added: %2$s</string>
+    <string name="item_history_added_only">%s added</string>
+    <string name="item_history_removed">%1$s removed: %2$s</string>
+    <string name="item_history_removed_only">%s removed</string>
+    <string name="item_history_field_title">Title</string>
+    <string name="item_history_field_end">End</string>
+    <string name="item_history_field_end_time_zone">Time zone of the end</string>
+    <string name="item_history_field_due_time_zone">Time zone of the due date</string>
+    <!-- a time without time zone: the same clock time everywhere -->
+    <string name="item_history_floating_time">none (local time)</string>
+    <string name="item_history_field_repeat">Repeat</string>
+    <string name="item_history_field_reminder">Reminder</string>
+    <string name="item_history_field_attendee">Attendee</string>
+    <string name="item_history_field_name">Name</string>
+    <string name="item_history_field_group">Group</string>
+    <string name="item_history_field_member">Member</string>
+    <string name="item_history_restore">Restore this version</string>
 
 
     <!-- PermissionsActivity -->

@@ -6,6 +6,7 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import at.bitfire.ical4android.DateUtils as IcalDateUtils
 import com.ciphwren.android.R
+import com.ciphwren.android.details.Change
 import com.ciphwren.android.details.ContactDetails
 import com.ciphwren.android.details.EventDetails
 import com.ciphwren.android.details.ItemTime
@@ -104,6 +105,109 @@ class ItemDetailsFormatter(private val context: Context, private val zone: ZoneI
     }
 
 
+    // changes between versions
+
+    /** A change as a sentence, such as "Location: Room 4 → Room 7" or "Reminder added: 15 minutes before the start". */
+    fun change(change: Change): String {
+        when (change.field) {
+            Change.Field.ITEM ->
+                return string(if (change.kind == Change.Kind.REMOVED) R.string.item_history_deleted else R.string.item_history_created)
+            Change.Field.OTHER -> return string(R.string.item_history_other)
+            Change.Field.ALL_DAY ->
+                return string(if (change.new == true) R.string.item_history_all_day_on else R.string.item_history_all_day_off)
+            else -> {}
+        }
+        val name = string(fieldName(change.field))
+        // long texts, pictures and UIDs are only said to have changed
+        val withoutValue = change.field in setOf(Change.Field.DESCRIPTION, Change.Field.NOTE, Change.Field.PHOTO, Change.Field.MEMBER)
+        val old = change.old?.takeUnless { withoutValue }?.let { changeValue(change.field, it) }
+        val new = change.new?.takeUnless { withoutValue }?.let { changeValue(change.field, it) }
+        return when (change.kind) {
+            Change.Kind.ADDED ->
+                if (new == null) string(R.string.item_history_added_only, name) else string(R.string.item_history_added, name, new)
+            Change.Kind.REMOVED ->
+                if (old == null) string(R.string.item_history_removed_only, name) else string(R.string.item_history_removed, name, old)
+            Change.Kind.CHANGED ->
+                if (isTimeZone(change.field))
+                    // null: a floating time
+                    string(R.string.item_history_changed, name, old ?: string(R.string.item_history_floating_time),
+                        new ?: string(R.string.item_history_floating_time))
+                else if (old == null || new == null || old == new)
+                    string(R.string.item_history_changed_only, name)
+                else
+                    string(R.string.item_history_changed, name, old, new)
+        }
+    }
+
+    private fun isTimeZone(field: Change.Field) =
+        field == Change.Field.TIME_ZONE || field == Change.Field.END_TIME_ZONE || field == Change.Field.DUE_TIME_ZONE
+
+    private fun changeValue(field: Change.Field, value: Any): String =
+        when (value) {
+            is ItemTime ->
+                if (field == Change.Field.END && value is ItemTime.Date)
+                    // all-day events end on the day after the last day
+                    time(ItemTime.Date(value.date.minusDays(1)))
+                else
+                    time(value)
+            is Instant -> time(ItemTime.Utc(value))
+            is Repeat -> repeat(value)
+            is Reminder -> reminder(value)
+            is Person -> person(value)
+            is EventDetails.Attendee -> attendee(value)
+            is EventDetails.Status -> status(value)
+            is TaskDetails.Status -> status(value)
+            is TaskDetails.Priority -> priority(value)
+            is ContactDetails.Labeled -> value.value
+            is ContactDetails.ContactDate -> contactDate(value)
+            is Int -> string(R.string.item_details_progress_value, value)
+            else -> value.toString()
+        }
+
+    @StringRes
+    private fun fieldName(field: Change.Field): Int =
+        when (field) {
+            Change.Field.TITLE -> R.string.item_history_field_title
+            Change.Field.START -> R.string.item_details_start
+            Change.Field.END -> R.string.item_history_field_end
+            Change.Field.TIME_ZONE -> R.string.item_details_time_zone
+            Change.Field.END_TIME_ZONE -> R.string.item_history_field_end_time_zone
+            Change.Field.DUE_TIME_ZONE -> R.string.item_history_field_due_time_zone
+            Change.Field.DUE -> R.string.item_details_due
+            Change.Field.COMPLETED -> R.string.item_details_completed
+            Change.Field.REPEAT -> R.string.item_history_field_repeat
+            Change.Field.LOCATION -> R.string.item_details_location
+            Change.Field.STATUS -> R.string.item_details_status
+            Change.Field.PROGRESS -> R.string.item_details_progress
+            Change.Field.PRIORITY -> R.string.item_details_priority
+            Change.Field.REMINDER -> R.string.item_history_field_reminder
+            Change.Field.ORGANIZER -> R.string.item_details_organizer
+            Change.Field.ATTENDEE -> R.string.item_history_field_attendee
+            Change.Field.DESCRIPTION -> R.string.item_details_description
+            Change.Field.NAME -> R.string.item_history_field_name
+            Change.Field.NICKNAME -> R.string.journal_item_nickname
+            Change.Field.PHOTO -> R.string.item_details_photo
+            Change.Field.PHONE -> R.string.journal_item_phone
+            Change.Field.EMAIL -> R.string.journal_item_email
+            Change.Field.ADDRESS -> R.string.journal_item_address
+            Change.Field.WEBSITE -> R.string.journal_item_website
+            Change.Field.MESSENGER -> R.string.journal_item_impp
+            Change.Field.ORGANIZATION -> R.string.journal_item_organization
+            Change.Field.JOB_TITLE -> R.string.item_details_job_title
+            Change.Field.ROLE -> R.string.journal_item_job_description
+            Change.Field.BIRTHDAY -> R.string.journal_item_birthday
+            Change.Field.ANNIVERSARY -> R.string.journal_item_anniversary
+            Change.Field.RELATION -> R.string.journal_item_relation
+            Change.Field.NOTE -> R.string.journal_item_note
+            Change.Field.GROUP -> R.string.item_history_field_group
+            Change.Field.MEMBER -> R.string.item_history_field_member
+            Change.Field.ITEM, Change.Field.ALL_DAY, Change.Field.OTHER -> throw IllegalArgumentException("No field name for $field")
+        }
+
+    /** When a version was saved, as date and time. */
+    fun versionTime(millis: Long): String = formatRange(millis, millis, TIME_FLAGS or DateUtils.FORMAT_SHOW_YEAR, zone.id)
+
+
     // dates and times
 
     /** From [start] to [end]: dates only for all-day values, otherwise dates and times in the device's time zone. */
@@ -168,7 +272,7 @@ class ItemDetailsFormatter(private val context: Context, private val zone: ZoneI
         return string(R.string.item_details_time_zone_name, name, zone.id)
     }
 
-    private fun contactDate(date: ContactDetails.ContactDate): String =
+    fun contactDate(date: ContactDetails.ContactDate): String =
         when (date) {
             is ContactDetails.ContactDate.Full -> dates(date.date, date.date.plusDays(1), DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR)
             is ContactDetails.ContactDate.Yearless -> monthDay(Month.of(date.month), date.day)
@@ -276,7 +380,7 @@ class ItemDetailsFormatter(private val context: Context, private val zone: ZoneI
             name ?: address.orEmpty()
     }
 
-    private fun attendee(attendee: EventDetails.Attendee): String {
+    fun attendee(attendee: EventDetails.Attendee): String {
         val states = listOfNotNull(
             when (attendee.participation) {
                 EventDetails.Attendee.Participation.ACCEPTED -> R.string.item_details_attendee_accepted
