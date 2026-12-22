@@ -35,8 +35,9 @@ import com.ciphwren.android.utils.NotificationUtils
 
 /**
  * The sync error notification of the collections of [type] of the Ciphwren account [account]: at most one,
- * replaced by the newest problem ([NotificationChoice] decides whether a problem notifies and what it
- * offers), and cancelled once none of these collections has a problem.
+ * replaced by the newest failure ([NotificationChoice] decides whether a failure notifies and what it
+ * offers), and cancelled once none of these collections' last sync failed. Discarded changes get a notice of
+ * their own per collection, which stays until the user dismisses it.
  */
 class SyncProblemNotification(private val context: Context, private val account: Account, private val type: CollectionType) {
 
@@ -56,21 +57,24 @@ class SyncProblemNotification(private val context: Context, private val account:
         val text = context.getString(choice.text.text)
         // a problem without a specific fix: the error's own message tells more
         val bigText = error?.localizedMessage?.takeIf { choice.action == FixAction.OPEN }?.let { "$text\n$it" }
-        show(choice.action, context.getString(title, account.name), text, bigText, details)
+        show(tag, choice.action, context.getString(title, account.name), text, bigText, details)
     }
 
-    /** Shows that a sync discarded [count] local changes of the collection [collectionName] (null if unnamed) it wasn't allowed to upload. */
-    fun showDiscardedChanges(collectionName: String?, count: Int) {
+    /**
+     * Shows that a sync discarded [count] local changes of the collection [collectionUid] named [collectionName]
+     * (null if unnamed) it wasn't allowed to upload.
+     */
+    fun showDiscardedChanges(collectionUid: String, collectionName: String?, count: Int) {
         val choice = NotificationChoice.of(SyncResultKind.CONFLICT, 0) ?: return
         val details = Intent(context, AccountActivity::class.java)
                 .putExtra(AccountActivity.EXTRA_ACCOUNT, account)
         val text = context.getString(R.string.sync_journal_readonly_message, count)
-        show(choice.action, context.getString(R.string.sync_journal_readonly, collectionName), text, text, details)
+        show("discarded_$collectionUid", choice.action, context.getString(R.string.sync_journal_readonly, collectionName), text, text, details)
     }
 
-    /** Cancels the notification if none of the collections has a problem anymore. */
+    /** Cancels the failure notification if no collection's last sync failed. */
     fun cancelIfSolved() {
-        if (SyncStatusStore.getInstance(context).account(account.name).ofType(type).none { it.hasProblem })
+        if (SyncStatusStore.getInstance(context).account(account.name).ofType(type).none { it.consecutiveFailures > 0 })
             cancel()
     }
 
@@ -78,8 +82,8 @@ class SyncProblemNotification(private val context: Context, private val account:
         NotificationManagerCompat.from(context).cancel(tag, id)
     }
 
-    /** Shows the notification; tapping it does the same as its [action] button, [details] being what [FixAction.OPEN] opens. */
-    private fun show(action: FixAction, title: String, text: String, bigText: String?, details: Intent) {
+    /** Shows the notification [tag]; tapping it does the same as its [action] button, [details] being what [FixAction.OPEN] opens. */
+    private fun show(tag: String, action: FixAction, title: String, text: String, bigText: String?, details: Intent) {
         val fix = when (action) {
             FixAction.LOG_IN_AGAIN -> activity(LoginActivity.reauthenticationIntent(context, account))
             FixAction.GRANT_PERMISSION -> activity(Intent(context, PermissionsActivity::class.java))
@@ -113,6 +117,7 @@ class SyncProblemNotification(private val context: Context, private val account:
     private val uri: Uri
         get() = Uri.Builder().scheme(URI_SCHEME).authority(type.name).appendPath(account.name).build()
 
+    /** The tag of the failure notification. */
     private val tag: String
         get() = "sync-problem/${account.name}"
 
@@ -167,7 +172,7 @@ class SyncProblemNotification(private val context: Context, private val account:
         fun cancelPermissionProblems(context: Context) {
             for (status in SyncStatusStore.getInstance(context).accounts())
                 for (type in CollectionType.entries) {
-                    val latest = status.ofType(type).filter { it.hasProblem }.maxByOrNull { it.lastAttempt }
+                    val latest = status.ofType(type).filter { it.consecutiveFailures > 0 }.maxByOrNull { it.lastAttempt }
                     if (latest?.resultKind == SyncResultKind.PERMISSION_MISSING)
                         SyncProblemNotification(context, Account(status.accountName, App.accountType), type).cancel()
                 }

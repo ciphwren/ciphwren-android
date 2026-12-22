@@ -206,7 +206,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
         if (error == null) {
             store.recordCompleted(accountName, collectionUid, serviceType, kind, countLocalItems())
             if (numDiscarded > 0)
-                problems.showDiscardedChanges(cachedCollection.meta.name, numDiscarded)
+                problems.showDiscardedChanges(collectionUid, cachedCollection.meta.name, numDiscarded)
         } else {
             Logger.log.log(kind.logLevel, "Sync of collection $collectionUid failed while ${context.getString(syncPhase)}: $kind", error)
             store.recordFailed(accountName, collectionUid, serviceType, kind)
