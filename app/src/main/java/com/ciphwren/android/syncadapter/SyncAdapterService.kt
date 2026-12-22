@@ -27,6 +27,8 @@ import com.ciphwren.android.*
 import com.ciphwren.android.Constants.COLLECTION_TYPES
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
+import com.ciphwren.android.syncstatus.SyncResultKind
+import com.ciphwren.android.syncstatus.SyncStatusStore
 import com.ciphwren.android.ui.AccountActivity
 import com.ciphwren.android.ui.DebugInfoActivity
 import com.ciphwren.android.ui.PermissionsActivity
@@ -49,8 +51,21 @@ abstract class SyncAdapterService : Service() {
 
         abstract fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult)
 
+        /**
+         * Records [kind] in the sync status of the collections this sync of [account] (the sync adapter's
+         * account) covers but hasn't synced since [startedAt]: for failures before or between collection syncs,
+         * which record their own outcome.
+         */
+        protected abstract fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long)
+
+        /** [recordSyncFailure] for the collections of [type] of the main account [account]. */
+        protected fun recordSyncFailureOfType(account: Account, type: CollectionType, kind: SyncResultKind, startedAt: Long) {
+            SyncStatusStore.getInstance(context).recordFailedOfType(account.name, type, kind, startedAt)
+        }
+
         override fun onPerformSync(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
             Logger.log.log(Level.INFO, "$authority sync of $account has been initiated.", extras.keySet().toTypedArray())
+            val startedAt = System.currentTimeMillis()
 
             // required for dav4android (ServiceLoader)
             Thread.currentThread().contextClassLoader = context.classLoader
@@ -70,10 +85,13 @@ abstract class SyncAdapterService : Service() {
             } catch (e: EtebaseException.TemporaryServerException) {
                 syncResult.stats.numIoExceptions++
                 syncResult.delayUntil = Constants.DEFAULT_RETRY_DELAY
+                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
             } catch (e: EtebaseException.Connection) {
                 syncResult.stats.numIoExceptions++
                 syncResult.delayUntil = Constants.DEFAULT_RETRY_DELAY
+                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
             } catch (e: Exception) {
+                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
                 if (e is ContactsStorageException || e is CalendarStorageException || e is SQLiteException) {
                     Logger.log.log(Level.SEVERE, "Couldn't prepare local journals", e)
                     syncResult.databaseError = true
@@ -93,6 +111,7 @@ abstract class SyncAdapterService : Service() {
 
                 notificationManager.notify(title, context.getString(syncPhase))
             } catch (e: OutOfMemoryError) {
+                recordSyncFailure(account, SyncResultKind.of(e), startedAt)
                 val syncPhase = R.string.sync_phase_journals
                 val title = context.getString(syncErrorTitle, account.name)
                 notificationManager.setThrowable(e)
@@ -105,6 +124,7 @@ abstract class SyncAdapterService : Service() {
         override fun onSecurityException(account: Account, extras: Bundle, authority: String, syncResult: SyncResult) {
             Logger.log.log(Level.WARNING, "Security exception when opening content provider for $authority")
             syncResult.databaseError = true
+            recordSyncFailure(account, SyncResultKind.PERMISSION_MISSING, System.currentTimeMillis())
 
             val intent = Intent(context, PermissionsActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
