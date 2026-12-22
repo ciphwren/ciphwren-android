@@ -96,12 +96,11 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
         var syncPhase = R.string.sync_phase_prepare
         // outcome for the sync status record
         var error: Throwable? = null
-        var itemCount: Long? = null
         try {
             Logger.log.info("Sync phase: " + context.getString(syncPhase))
             if (!prepare()) {
                 Logger.log.info("No reason to synchronize, aborting")
-                recordSyncStatus(null, localCollection!!.count())
+                recordSyncStatus(null)
                 return
             }
 
@@ -174,7 +173,6 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             }
             notifyUserOnSync()
 
-            itemCount = localCollection!!.count()
             Logger.log.info("Finished sync with CTag=$remoteCTag")
         } catch (e: SSLHandshakeException) {
             error = e
@@ -235,18 +233,30 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         }
 
-        recordSyncStatus(error, itemCount)
+        recordSyncStatus(error)
     }
 
-    /** Writes the sync status record of this collection: completed with [itemCount] items, or (no count) failed with [error]. */
-    private fun recordSyncStatus(error: Throwable?, itemCount: Long?) {
+    /** Writes the sync status record of this collection: completed if there's no [error], else failed. */
+    private fun recordSyncStatus(error: Throwable?) {
         val store = SyncStatusStore.getInstance(context)
         val kind = SyncResultKind.of(error, numDiscarded)
-        if (itemCount != null)
-            store.recordCompleted(accountName, collectionUid, serviceType, kind, itemCount)
+        if (error == null)
+            store.recordCompleted(accountName, collectionUid, serviceType, kind, countLocalItems())
         else
             store.recordFailed(accountName, collectionUid, serviceType, kind)
     }
+
+    /** The number of items in the local collection; null if the provider can't tell (that doesn't fail the sync). */
+    private fun countLocalItems(): Long? =
+            try {
+                localCollection!!.count()
+            } catch (e: ContactsStorageException) {
+                Logger.log.log(Level.WARNING, "Couldn't count the local items", e)
+                null
+            } catch (e: CalendarStorageException) {
+                Logger.log.log(Level.WARNING, "Couldn't count the local items", e)
+                null
+            }
 
     private fun notifyUserOnSync() {
         val changeNotification = context.defaultSharedPreferences.getBoolean(App.CHANGE_NOTIFICATION, true)

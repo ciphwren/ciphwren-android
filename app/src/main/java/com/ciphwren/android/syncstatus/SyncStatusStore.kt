@@ -7,10 +7,14 @@
 
 package com.ciphwren.android.syncstatus
 
+import android.accounts.AccountManager
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.VisibleForTesting
 import androidx.core.content.edit
 import androidx.lifecycle.LiveData
+import com.ciphwren.android.R
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import org.json.JSONException
@@ -20,15 +24,22 @@ import java.util.concurrent.CopyOnWriteArraySet
 /**
  * The sync status records of all accounts, kept on the phone only (a private preferences file, one JSON
  * value per account); nothing of it goes to the server. The sync adapters write it, screens read and observe it.
+ *
+ * Records are written only for existing accounts ([accountExists]), so a sync still running while its account
+ * is removed doesn't bring the account's records back.
  */
-class SyncStatusStore private constructor(context: Context) {
+class SyncStatusStore @VisibleForTesting constructor(
+        context: Context,
+        prefsName: String,
+        private val accountExists: (accountName: String) -> Boolean
+) {
 
     /** Called on the main thread after the records of an account changed or were removed. */
     fun interface Listener {
         fun onSyncStatusChanged(accountName: String)
     }
 
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
     private val listeners = CopyOnWriteArraySet<Listener>()
 
     // SharedPreferences keeps only a weak reference to its listeners
@@ -67,8 +78,8 @@ class SyncStatusStore private constructor(context: Context) {
 
     /* writing (by the sync adapters) */
 
-    /** Records a sync of a collection that ran to the end [at], leaving [itemCount] items in the local collection. */
-    fun recordCompleted(accountName: String, collectionUid: String, type: CollectionType, kind: SyncResultKind, itemCount: Long, at: Long = System.currentTimeMillis()) =
+    /** Records a sync of a collection that ran to the end [at], leaving [itemCount] items (null if unknown) in the local collection. */
+    fun recordCompleted(accountName: String, collectionUid: String, type: CollectionType, kind: SyncResultKind, itemCount: Long?, at: Long = System.currentTimeMillis()) =
             update(accountName) { records ->
                 records[collectionUid] = CollectionSyncStatus.completed(collectionUid, type, at, kind, itemCount)
             }
@@ -109,6 +120,10 @@ class SyncStatusStore private constructor(context: Context) {
     /* storage */
 
     private fun update(accountName: String, change: (MutableMap<String, CollectionSyncStatus>) -> Unit) = synchronized(this) {
+        if (!accountExists(accountName)) {
+            Logger.log.info("Not recording the sync status of $accountName: the account was removed")
+            return@synchronized
+        }
         val records = read(accountName).toMutableMap()
         change(records)
         val json = JSONObject()
@@ -183,7 +198,17 @@ class SyncStatusStore private constructor(context: Context) {
 
         fun getInstance(context: Context): SyncStatusStore =
                 instance ?: synchronized(this) {
-                    instance ?: SyncStatusStore(context).also { instance = it }
+                    instance ?: create(context.applicationContext).also { instance = it }
                 }
+
+        // the app's own account type needs no permission
+        @SuppressLint("MissingPermission")
+        private fun create(context: Context): SyncStatusStore {
+            val accountManager = AccountManager.get(context)
+            val accountType = context.getString(R.string.account_type)
+            return SyncStatusStore(context, PREFS_NAME) { accountName ->
+                accountManager.getAccountsByType(accountType).any { it.name == accountName }
+            }
+        }
     }
 }

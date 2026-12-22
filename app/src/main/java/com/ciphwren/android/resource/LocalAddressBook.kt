@@ -297,7 +297,7 @@ class LocalAddressBook(
 
     override fun count(): Long {
         try {
-            val cursor = provider?.query(syncAdapterURI(RawContacts.CONTENT_URI), null, null, null, null)
+            val cursor = provider?.query(syncAdapterURI(RawContacts.CONTENT_URI), arrayOf(RawContacts._ID), null, null, null)
             try {
                 return cursor?.count?.toLong()!!
             } finally {

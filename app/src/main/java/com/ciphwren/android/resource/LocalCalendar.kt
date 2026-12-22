@@ -219,7 +219,7 @@ class LocalCalendar private constructor(
     override fun count(): Long {
         try {
             val cursor = provider.query(
-                    syncAdapterURI(Events.CONTENT_URI), null,
+                    syncAdapterURI(Events.CONTENT_URI), arrayOf(Events._ID),
                     Events.CALENDAR_ID + "=?", arrayOf(id.toString()), null)
             try {
                 return cursor?.count?.toLong()!!

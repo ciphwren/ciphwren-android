@@ -26,7 +26,7 @@ data class CollectionSyncStatus(
     val resultKind: SyncResultKind,
     /** Syncs in a row that failed; 0 after a completed sync. */
     val consecutiveFailures: Int,
-    /** Items in the local collection after the last completed sync; null if none has completed yet. */
+    /** Items in the local collection after the last completed sync; null if none has completed yet or it couldn't be counted. */
     val itemCount: Long?,
 ) {
     /** Whether the last sync ended with a problem the user should see. */
@@ -34,8 +34,8 @@ data class CollectionSyncStatus(
         get() = resultKind != SyncResultKind.SUCCESS
 
     companion object {
-        /** The status after a sync that completed [at] with [itemCount] items. */
-        fun completed(collectionUid: String, type: CollectionType, at: Long, kind: SyncResultKind, itemCount: Long) =
+        /** The status after a sync that completed [at] with [itemCount] items (null if they couldn't be counted). */
+        fun completed(collectionUid: String, type: CollectionType, at: Long, kind: SyncResultKind, itemCount: Long?) =
                 CollectionSyncStatus(collectionUid, type, lastAttempt = at, lastSuccess = at, resultKind = kind,
                         consecutiveFailures = 0, itemCount = itemCount)
 

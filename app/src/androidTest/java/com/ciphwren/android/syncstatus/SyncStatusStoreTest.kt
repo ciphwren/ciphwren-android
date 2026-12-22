@@ -20,15 +20,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SyncStatusStoreTest {
 
-    private val store = SyncStatusStore.getInstance(InstrumentationRegistry.getInstrumentation().targetContext)
-
     private val accountA = "sync-status-test-a"
     private val accountB = "sync-status-test-b"
 
+    /** The accounts that exist for the store. */
+    private val accounts = mutableSetOf(accountA, accountB)
+
+    // own file, so the app's records stay untouched
+    private val store = SyncStatusStore(InstrumentationRegistry.getInstrumentation().targetContext, "sync_status_test") { it in accounts }
+
     @After
     fun removeTestAccounts() {
-        store.removeAccount(accountA)
-        store.removeAccount(accountB)
+        store.retainAccounts(emptyList())
     }
 
     @Test
@@ -81,12 +84,22 @@ class SyncStatusStoreTest {
     }
 
     @Test
+    fun syncEndingAfterAccountRemovalLeavesNoRecord() {
+        store.recordCompleted(accountA, "cal", CollectionType.CALENDAR, SyncResultKind.SUCCESS, 3)
+
+        accounts.remove(accountA)
+        store.removeAccount(accountA)
+        store.recordFailed(accountA, "cal", CollectionType.CALENDAR, SyncResultKind.NETWORK)
+
+        assertTrue(store.account(accountA).collections.isEmpty())
+    }
+
+    @Test
     fun retainingAccountsRemovesTheOthers() {
         store.recordCompleted(accountA, "cal", CollectionType.CALENDAR, SyncResultKind.SUCCESS, 3)
         store.recordCompleted(accountB, "cal", CollectionType.CALENDAR, SyncResultKind.SUCCESS, 3)
-        val others = store.accounts().map { it.accountName }.filter { it != accountA && it != accountB }
 
-        store.retainAccounts(others + accountB)
+        store.retainAccounts(listOf(accountB))
 
         assertNull(store.collection(accountA, "cal"))
         assertEquals(3L, store.collection(accountB, "cal")!!.itemCount)
