@@ -1,8 +1,10 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
-## Unreleased
+## Version 3.1.1
 * The project moved to the ciphwren organisation on GitHub: github.com/ciphwren/ciphwren-android
+* The app can be rebuilt from its source code byte for byte, which F-Droid needs to publish it.
+* Update the build tools (Gradle 9.9.4).
 
 ## Version 3.1.0
 * Log in to the hosted Ciphwren server without typing a server. To use your own Etebase server, tap "Show advanced settings" at login or signup and enter its URL. "Sign Up" with the hosted server opens its signup page in the browser; with your own server it creates the account in the app as before.

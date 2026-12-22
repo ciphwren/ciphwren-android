@@ -1,0 +1,1 @@
+The project moved to the ciphwren organisation on GitHub (github.com/ciphwren/ciphwren-android). The app can now be rebuilt from its source code byte for byte, which F-Droid needs to publish it. Updated build tools.
