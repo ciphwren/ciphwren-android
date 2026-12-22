@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import com.ciphwren.android.CachedItem
 import com.ciphwren.android.Constants
 import com.ciphwren.android.databinding.ItemDetailsBinding
 import com.ciphwren.android.databinding.ItemDetailsRowBinding
@@ -31,26 +32,37 @@ import java.util.logging.Level
 class ItemDetailsFragment : Fragment() {
     private val itemsModel: ItemsViewModel by activityViewModels()
 
-    private lateinit var collectionType: String
-    private lateinit var content: String
+    private data class Args(val collectionType: String, val content: String)
+
+    /** set by [newInstance]; kept across recreation by [retainArgs] */
+    private var initialArgs: Args? = null
+    private var args: Args? = null
 
     private class Shown(val details: ItemDetailsFormatter.Formatted, val photo: Bitmap?, val canInvite: Boolean)
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
-        ItemDetailsBinding.inflate(inflater, container, false).root
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        args = retainArgs(initialArgs)
+        if (args == null)
+            // the process was killed: the decrypted item is gone
+            activity?.finish()
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? =
+        if (args == null) null else ItemDetailsBinding.inflate(inflater, container, false).root
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = ItemDetailsBinding.bind(view)
         val context = requireContext()
-        val type = itemType(collectionType)
-        val content = content
-        // the other items of the collection: groups of a contact, names of a group's members
-        val otherItems = itemsModel.value.orEmpty().filterNot { it.item.isDeleted() }.map { it.content }
+        val args = requireNotNull(args)
+        val type = itemType(args.collectionType)
+        // the items of the collection: groups of a contact, names of a group's members
+        val items = itemsModel.value.orEmpty()
 
         viewLifecycleOwner.lifecycleScope.launch {
             val shown = withContext(Dispatchers.IO) {
-                type?.let { read(context, it, content, otherItems) }
+                type?.let { read(context, it, args.content, items) }
             }
             show(binding, shown)
         }
@@ -87,7 +99,7 @@ class ItemDetailsFragment : Fragment() {
         (parentFragment as? CollectionItemFragment)?.allowSendEmail(shown.canInvite)
     }
 
-    private fun read(context: Context, type: ItemDetails.Type, content: String, otherItems: List<String>): Shown? {
+    private fun read(context: Context, type: ItemDetails.Type, content: String, items: List<CachedItem>): Shown? {
         val details = try {
             ItemDetails.parse(type, content)
         } catch (e: InvalidItemException) {
@@ -99,7 +111,7 @@ class ItemDetailsFragment : Fragment() {
             is EventDetails -> Shown(formatter.event(details), null, details.attendees.isNotEmpty())
             is TaskDetails -> Shown(formatter.task(details), null, false)
             is ContactDetails -> {
-                val others = otherItems.asSequence()
+                val others = items.filterNot { it.item.isDeleted() }.map { it.content }.asSequence()
                 val groups = details.uid?.takeUnless { details.isGroup }
                     ?.let { ContactDetails.groupsContaining(it, others) }
                     .orEmpty()
@@ -124,8 +136,7 @@ class ItemDetailsFragment : Fragment() {
 
         fun newInstance(collectionType: String, content: String): ItemDetailsFragment {
             val ret = ItemDetailsFragment()
-            ret.collectionType = collectionType
-            ret.content = content
+            ret.initialArgs = Args(collectionType, content)
             return ret
         }
 

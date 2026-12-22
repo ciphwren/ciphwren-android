@@ -38,20 +38,32 @@ class CollectionItemFragment : Fragment(), MenuProvider {
     private val model: AccountViewModel by activityViewModels()
     private val collectionModel: CollectionViewModel by activityViewModels()
 
+    /** set by [newInstance]; kept across recreation by [retainArgs] */
+    private var initialItem: CachedItem? = null
     private lateinit var cachedItem: CachedItem
 
     /** whether the event has attendees, so that an invitation can be sent */
     private var canSendInvitation = false
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val item = retainArgs(initialItem)
+        if (item != null)
+            cachedItem = item
+        else
+            // the process was killed: the decrypted item is gone
+            activity?.finish()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        if (!::cachedItem.isInitialized)
+            return null
         val ret = inflater.inflate(R.layout.journal_item_activity, container, false)
 
-        if (savedInstanceState == null) {
-            collectionModel.observe(viewLifecycleOwner) {
-                (activity as? BaseActivity?)?.supportActionBar?.title = it.meta.name
-                if (container != null) {
-                    initUi(inflater, ret, it)
-                }
+        collectionModel.observe(viewLifecycleOwner) {
+            (activity as? BaseActivity?)?.supportActionBar?.title = it.meta.name
+            if (container != null) {
+                initUi(inflater, ret, it)
             }
         }
 
@@ -186,7 +198,7 @@ class CollectionItemFragment : Fragment(), MenuProvider {
     companion object {
         fun newInstance(cachedItem: CachedItem): CollectionItemFragment {
             val ret = CollectionItemFragment()
-            ret.cachedItem = cachedItem
+            ret.initialItem = cachedItem
             return ret
         }
     }
@@ -205,8 +217,22 @@ private class TabsAdapter(mainFragment: Fragment, private val cachedCollection: 
 
 
 class TextFragment : Fragment() {
+    /** set by [newInstance]; kept across recreation by [retainArgs] */
+    private var initialContent: String? = null
     private lateinit var content: String
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val retained = retainArgs(initialContent)
+        if (retained != null)
+            content = retained
+        else
+            activity?.finish()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+        if (!::content.isInitialized)
+            return null
         val v = inflater.inflate(R.layout.text_fragment, container, false)
 
         val tv = v.findViewById<View>(R.id.content) as TextView
@@ -219,7 +245,7 @@ class TextFragment : Fragment() {
     companion object {
         fun newInstance(content: String): TextFragment {
             val ret = TextFragment()
-            ret.content = content
+            ret.initialContent = content
             return ret
         }
     }

@@ -114,21 +114,51 @@ data class ContactDetails(
                 .mapNotNull { group -> group.displayName.orNullIfBlank() }
                 .toList()
 
-        /** Names of the contacts with the given [uids] among [vcards], by UID. */
+        /**
+         * Names of the contacts with the given [uids] among [vcards], by UID. Only the vCards
+         * whose UID is wanted are read in full.
+         */
         fun namesByUid(uids: Collection<String>, vcards: Sequence<String>): Map<String, String> {
             if (uids.isEmpty())
                 return emptyMap()
             val wanted = uids.toSet()
             val names = mutableMapOf<String, String>()
             for (vcard in vcards) {
-                if (wanted.none { vcard.contains(it) })
+                val uid = uidOf(vcard)
+                if (uid == null || uid !in wanted)
                     continue
-                val contact = readContactOrNull(vcard) ?: continue
-                val uid = contact.uid ?: continue
-                if (uid in wanted)
+                readContactOrNull(vcard)?.let { contact ->
                     of(contact).name?.let { names[uid] = it }
+                }
             }
             return names
+        }
+
+        /** UID property line: optional group, parameters, value */
+        private val uidLine = Regex("^(?:[\\w-]+\\.)?UID(?:;[^:\\r\\n]*)?:([^\\r\\n]*)", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
+
+        /** The UID of a vCard, without "urn:uuid:", as vcard4android reads it. */
+        private fun uidOf(vcard: String): String? {
+            val match = uidLine.find(vcard) ?: return null
+            val value = StringBuilder(match.groupValues[1])
+            // folded lines: a line break followed by a space or tab continues the value
+            var i = match.range.last + 1
+            while (true) {
+                var next = i
+                if (next < vcard.length && vcard[next] == '\r')
+                    next++
+                if (next < vcard.length && vcard[next] == '\n')
+                    next++
+                else
+                    break
+                if (next >= vcard.length || (vcard[next] != ' ' && vcard[next] != '\t'))
+                    break
+                val end = vcard.indexOfAny(charArrayOf('\r', '\n'), next + 1).let { if (it < 0) vcard.length else it }
+                value.append(vcard, next + 1, end)
+                i = end
+            }
+            val uid = value.trim().toString()
+            return (if (uid.startsWith("urn:uuid:", true)) uid.substring(9) else uid).ifEmpty { null }
         }
 
         private fun readContact(content: String): Contact? =
@@ -169,7 +199,9 @@ data class ContactDetails(
             property.partialDate?.let { partial ->
                 val month = partial.month
                 val day = partial.date
-                return if (month != null && day != null && partial.year == null)
+                // only real dates (Month.maxLength: 29 for February)
+                return if (month != null && day != null && partial.year == null && month in 1..12 &&
+                    day in 1..java.time.Month.of(month).maxLength())
                     ContactDate.Yearless(month, day)
                 else
                     ContactDate.Text(partial.toISO8601(false))

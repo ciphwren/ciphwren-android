@@ -130,9 +130,10 @@ class ItemDetailsFormatter(private val context: Context, private val zone: ZoneI
         // the end at midnight counts as the end of the day before
         formatRange(utcMillis(first.atStartOfDay()), utcMillis(endExclusive.atStartOfDay()), flags, UTC)
 
+    /** [day] must exist in [month] in a leap year; the model only gives such dates */
     private fun monthDay(month: Month, day: Int): String {
         // a leap year, so that 29 February exists
-        val millis = utcMillis(LocalDate.of(2000, month, day.coerceAtMost(month.maxLength())).atStartOfDay())
+        val millis = utcMillis(LocalDate.of(2000, month, day).atStartOfDay())
         return formatRange(millis, millis, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR, UTC)
     }
 

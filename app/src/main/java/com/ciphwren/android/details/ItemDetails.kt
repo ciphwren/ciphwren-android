@@ -206,7 +206,8 @@ data class Repeat(val rule: String, val pattern: Pattern?, val until: ItemTime?,
                 Frequency.YEARLY -> when {
                     days.isNotEmpty() || months.size > 1 || monthDays.size > 1 -> null
                     months.isEmpty() && monthDays.isEmpty() -> Pattern.Yearly(interval, null, null)
-                    months.size == 1 && !months[0].isLeapMonth && monthDays.size == 1 && monthDays[0] in 1..31 ->
+                    months.size == 1 && !months[0].isLeapMonth && months[0].monthOfYear in 1..12 && monthDays.size == 1 &&
+                            monthDays[0] in 1..Month.of(months[0].monthOfYear).maxLength() ->
                         Pattern.Yearly(interval, Month.of(months[0].monthOfYear), monthDays[0])
                     else -> null
                 }

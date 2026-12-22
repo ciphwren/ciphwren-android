@@ -59,7 +59,7 @@ class ItemDetailsTest {
             Repeat.Pattern.Weekly(1, listOf(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY)),
             event.repeat!!.pattern
         )
-        assertEquals(ItemTime.Utc(Instant.parse("2026-04-01T00:00:00Z")), event.repeat!!.until)
+        assertEquals(ItemTime.Utc(Instant.parse("2026-04-01T00:00:00Z")), event.repeat.until)
         assertEquals("Room 4", event.location)
         assertEquals("Agenda\nfirst point", event.description)
         assertEquals(EventDetails.Status.TENTATIVE, event.status)
@@ -168,6 +168,9 @@ class ItemDetailsTest {
         assertTrue(rule.rule.contains("BYSETPOS=-1"))
         assertNull(repeat("FREQ=HOURLY").pattern)
         assertNull(repeat("FREQ=WEEKLY;BYDAY=1MO").pattern)
+        // 30 February doesn't exist
+        assertNull(repeat("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30").pattern)
+        assertEquals(Repeat.Pattern.Yearly(1, Month.FEBRUARY, 29), repeat("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=29").pattern)
     }
 
 
@@ -268,6 +271,12 @@ class ItemDetailsTest {
     }
 
     @Test
+    fun contact_impossibleYearlessBirthday() {
+        val contact = ContactDetails.parse(ics("BEGIN:VCARD", "VERSION:4.0", "UID:c", "FN:A", "BDAY:--0230", "END:VCARD"))
+        assertTrue(contact.birthday is ContactDetails.ContactDate.Text)
+    }
+
+    @Test
     fun contact_nameFromParts() {
         val contact = ContactDetails.parse(vcard("UID:c", "N:Example;Sam;;Dr.;"))
         assertEquals("Dr. Sam Example", contact.name)
@@ -295,6 +304,18 @@ class ItemDetailsTest {
         assertEquals(listOf("Family"), ContactDetails.groupsContaining("contact-1", all))
         assertEquals(emptyList<String>(), ContactDetails.groupsContaining("contact-4", all))
         assertEquals(mapOf("contact-1" to "Sam", "contact-2" to "Kim"), ContactDetails.namesByUid(details.members, all))
+    }
+
+    @Test
+    fun contact_namesByUid_uidForms() {
+        val folded = vcard("FN:Sam", "UID:urn:uuid:abc-", " def")
+        val grouped = vcard("FN:Kim", "item1.uid;VALUE=text:ghi")
+        // mentions the wanted UID, but isn't that contact
+        val mention = vcard("UID:other", "FN:Group", "NOTE:abc-def ghi")
+        assertEquals(
+            mapOf("abc-def" to "Sam", "ghi" to "Kim"),
+            ContactDetails.namesByUid(listOf("abc-def", "ghi"), sequenceOf(mention, folded, grouped))
+        )
     }
 
 
