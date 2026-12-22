@@ -219,6 +219,13 @@
     <string name="shortcut_sync_started">Sync started</string>
     <string name="shortcut_invitations_short">Invitations</string>
     <string name="shortcut_invitations_long">Show invitations</string>
+
+    <!-- Quick Settings tile -->
+    <string name="tile_synced">Synced %s</string>
+    <string name="tile_syncing">Syncing…</string>
+    <string name="tile_problem">Sync problem</string>
+    <string name="tile_no_account">Tap to log in</string>
+    <string name="tile_description">%1$s, %2$s</string>
     <string name="invitations_loading">Loading invitations...</string>
     <string name="invitations_list_empty">No invitations</string>
     <string name="invitations_accept_reject_dialog_sender">Invitation from %1$s. Accept it only if these words match the ones %1$s reads to you.</string>
