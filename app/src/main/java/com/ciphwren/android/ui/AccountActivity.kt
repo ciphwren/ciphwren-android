@@ -13,6 +13,8 @@ import android.accounts.AccountManager
 import android.content.*
 import android.content.ContentResolver.SYNC_OBSERVER_TYPE_ACTIVE
 import android.content.res.ColorStateList
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -24,6 +26,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -35,6 +38,7 @@ import at.bitfire.vcard4android.ContactsStorageException
 import com.etebase.client.CollectionAccessLevel
 import com.etebase.client.CollectionManager
 import com.etebase.client.EtebaseException
+import com.etebase.client.FetchOptions
 import com.etebase.client.InternalException
 import com.ciphwren.android.*
 import com.ciphwren.android.Constants.*
@@ -83,6 +87,8 @@ class AccountActivity : BaseActivity(), Refreshable {
     private var serverUrl: String? = null
     /** Whether the user opened the Tasks.org steps while Tasks.org is already the tasks app. */
     private var tasksOrgStepsOpened = false
+    /** The rows shown per type, by collection UID; updated in place so that screen reader focus stays. */
+    private val rowViews = CollectionType.entries.associateWith { LinkedHashMap<String, AccountCollectionRowBinding>() }
 
     private fun showFingerprint() {
         val context = this
@@ -151,6 +157,7 @@ class AccountActivity : BaseActivity(), Refreshable {
             accountInfo?.let { showTasksOrgSetup(it) }
         }
         tasksOrgSetup.serverUrl.text = serverUrl
+        tasksOrgSetup.serverUrlRow.visibility = if (serverUrl == null) View.GONE else View.VISIBLE
         tasksOrgSetup.copyServerUrl.setOnClickListener { copyServerUrl() }
         tasksOrgSetup.stepLogin.text = getString(R.string.account_tasksorg_step_login, account.name)
 
@@ -161,6 +168,7 @@ class AccountActivity : BaseActivity(), Refreshable {
 
         syncStatus = SyncStatusStore.getInstance(this).observe(account.name)
         syncStatus.observe(this) { showSyncStatus() }
+        model.sharedOwnCollections.observe(this) { showSyncStatus() }
 
         if (settings.isEteSync1Account) {
             showEteSync1Unsupported()
@@ -301,6 +309,8 @@ class AccountActivity : BaseActivity(), Refreshable {
         tasksOrgSetup.setupTitle.setText(if (noTasksApp) R.string.account_tasksorg_title else R.string.account_tasksorg_connect_title)
         tasksOrgSetup.install.visibility = if (noTasksApp) View.VISIBLE else View.GONE
         tasksOrgSetup.stepsTitle.visibility = if (noTasksApp) View.VISIBLE else View.GONE
+        ViewCompat.setStateDescription(tasksOrgSetup.connect,
+                getString(if (tasksOrgStepsOpened) R.string.account_expanded else R.string.account_collapsed))
     }
 
     /** Shows the status card and the rows, from the sync status record and the loaded collections. */
@@ -345,58 +355,74 @@ class AccountActivity : BaseActivity(), Refreshable {
 
     private fun showRows(type: CollectionType, service: AccountInfo.ServiceInfo?, status: AccountSyncStatus) {
         val rows = section(type).rows
-        rows.removeAllViews()
-        if (service == null)
-            return
-        for (info in service.infos.orEmpty()) {
-            val row = AccountCollectionRowBinding.inflate(layoutInflater, rows, true)
-            val record = status.collection(info.uid)
+        val shown = rowViews.getValue(type)
+        val infos = service?.infos.orEmpty()
 
-            val title = info.displayName.ifEmpty { info.uid }
-            row.title.text = title
-            row.description.text = info.description
-            row.description.visibility = if (info.description.isEmpty()) View.GONE else View.VISIBLE
-
-            if (type == CollectionType.ADDRESS_BOOK)
-                row.color.visibility = View.GONE
-            else
-                row.color.backgroundTintList = ColorStateList.valueOf(info.color ?: LocalCalendar.defaultColor)
-
-            val countText = when {
-                record == null -> getString(R.string.account_collection_not_synced)
-                record.itemCount != null -> itemCount(type, record.itemCount)
-                else -> null
+        // remove the rows of collections that are gone, add rows for new ones, keep the others
+        val uids = infos.map { it.uid }.toSet()
+        shown.keys.filter { it !in uids }.forEach { uid -> rows.removeView(shown.remove(uid)!!.root) }
+        infos.forEachIndexed { index, info ->
+            val row = shown.getOrPut(info.uid) {
+                AccountCollectionRowBinding.inflate(layoutInflater, rows, false).also { row ->
+                    row.root.setOnClickListener {
+                        startActivity(CollectionActivity.newIntent(this, account, info.uid))
+                    }
+                }
             }
-            row.count.text = countText
-            row.count.visibility = if (countText == null) View.GONE else View.VISIBLE
-
-            // Collections of other users are shared with this one. Whether the user's own collections have
-            // other members would take a request to the server per collection, so they show no badge.
-            val shared = !info.isAdmin
-            row.shared.visibility = if (shared) View.VISIBLE else View.GONE
-            row.readOnly.visibility = if (info.isReadOnly) View.VISIBLE else View.GONE
-
-            val problemText = record?.takeIf { it.hasProblem }?.let {
-                getString(R.string.sync_status_problem, relativeTime(this, it.lastAttempt), getString(it.resultKind.text))
+            if (rows.getChildAt(index) !== row.root) {
+                rows.removeView(row.root)
+                rows.addView(row.root, index)
             }
-            row.problem.text = problemText
-            row.problem.visibility = if (problemText == null) View.GONE else View.VISIBLE
-            row.failed.visibility = row.problem.visibility
-
-            row.root.contentDescription = listOfNotNull(
-                    title,
-                    info.description.ifEmpty { null },
-                    countText,
-                    if (shared) getString(R.string.account_collection_shared_description) else null,
-                    if (info.isReadOnly) getString(R.string.account_collection_read_only) else null,
-                    problemText
-            ).joinToString(", ")
-            row.root.isEnabled = !service.refreshing
-            row.root.alpha = if (service.refreshing) 0.5f else 1f
-            row.root.setOnClickListener {
-                startActivity(CollectionActivity.newIntent(this, account, info.uid))
-            }
+            showRow(type, row, info, service?.refreshing == true, status)
         }
+    }
+
+    private fun showRow(type: CollectionType, row: AccountCollectionRowBinding, info: CollectionListItemInfo, refreshing: Boolean, status: AccountSyncStatus) {
+        val record = status.collection(info.uid)
+
+        val title = info.displayName.ifEmpty { info.uid }
+        row.title.text = title
+        row.description.text = info.description
+        row.description.visibility = if (info.description.isEmpty()) View.GONE else View.VISIBLE
+
+        if (type == CollectionType.ADDRESS_BOOK)
+            row.color.visibility = View.GONE
+        else
+            row.color.backgroundTintList = ColorStateList.valueOf(info.color ?: LocalCalendar.defaultColor)
+
+        val countText = when {
+            record == null -> getString(R.string.account_collection_not_synced)
+            record.itemCount != null -> itemCount(type, record.itemCount)
+            else -> null
+        }
+        row.count.text = countText
+        row.count.visibility = if (countText == null) View.GONE else View.VISIBLE
+
+        // Collections of other users are shared with this one; the user's own collections are shared
+        // when the server listed other members for them.
+        val sharedWithUser = !info.isAdmin
+        val sharedByUser = info.isAdmin && model.sharedOwnCollections.value.orEmpty().contains(info.uid)
+        row.shared.visibility = if (sharedWithUser || sharedByUser) View.VISIBLE else View.GONE
+        row.readOnly.visibility = if (info.isReadOnly) View.VISIBLE else View.GONE
+
+        val problemText = record?.takeIf { it.hasProblem }?.let {
+            getString(R.string.sync_status_problem, relativeTime(this, it.lastAttempt), getString(it.resultKind.text))
+        }
+        row.problem.text = problemText
+        row.problem.visibility = if (problemText == null) View.GONE else View.VISIBLE
+        row.failed.visibility = row.problem.visibility
+
+        row.root.contentDescription = listOfNotNull(
+                title,
+                info.description.ifEmpty { null },
+                countText,
+                if (sharedWithUser) getString(R.string.account_collection_shared_description) else null,
+                if (sharedByUser) getString(R.string.account_collection_shared_by_user_description) else null,
+                if (info.isReadOnly) getString(R.string.account_collection_read_only) else null,
+                problemText
+        ).joinToString(", ")
+        row.root.isEnabled = !refreshing
+        row.root.alpha = if (refreshing) 0.5f else 1f
     }
 
 
@@ -406,6 +432,12 @@ class AccountActivity : BaseActivity(), Refreshable {
         private lateinit var account: Account
         private var davService: AccountUpdateService.InfoBinder? = null
         private var syncStatusListener: Any? = null
+
+        private val sharedOwn = MutableLiveData<Set<String>>(emptySet())
+        /** The UIDs of the user's own collections that have other members, as far as the server told so far. */
+        val sharedOwnCollections: LiveData<Set<String>> = sharedOwn
+        /** The collections whose members were asked for already (successfully or not): one request each per screen. */
+        private val membersAsked = HashSet<String>()
 
         fun initialize(context: Context, account: Account) {
             if (::account.isInitialized)
@@ -424,7 +456,51 @@ class AccountActivity : BaseActivity(), Refreshable {
                     doLoad()
                 }
                 holder.value = info
+                loadMembers(info)
             }
+        }
+
+        /** Asks the server, while online, whether the user's own collections that weren't asked for yet have other members. */
+        private fun loadMembers(info: AccountActivity.AccountInfo) {
+            val uids = CollectionType.entries
+                    .flatMap { info.service(it)?.infos.orEmpty() }
+                    .filter { it.isAdmin && it.uid !in membersAsked }
+                    .map { it.uid }
+            if (uids.isEmpty() || !online())
+                return
+            membersAsked.addAll(uids)
+            viewModelScope.launch {
+                val shared = withContext(Dispatchers.IO) {
+                    val etebaseLocalCache = EtebaseLocalCache.getInstance(context, account.name)
+                    val colMgr = EtebaseLocalCache.getEtebase(context, HttpClient.sharedClient, AccountSettings(context, account)).collectionManager()
+                    uids.filter { uid -> hasOtherMembers(etebaseLocalCache, colMgr, uid) }
+                }
+                if (shared.isNotEmpty())
+                    sharedOwn.value = sharedOwn.value.orEmpty() + shared
+            }
+        }
+
+        private fun hasOtherMembers(etebaseLocalCache: EtebaseLocalCache, colMgr: CollectionManager, uid: String): Boolean = try {
+            val cached = synchronized(etebaseLocalCache) { etebaseLocalCache.collectionGet(colMgr, uid) }
+            cached.col.use { col ->
+                colMgr.memberManager(col).use { members ->
+                    // the user is one member; a second one means it's shared
+                    members.list(FetchOptions(limit = 2u)).data.size > 1
+                }
+            }
+        } catch (e: EtebaseException) {
+            // the badge is optional: no connection, collection gone meanwhile
+            Logger.log.fine("Couldn't list the members of $uid: $e")
+            false
+        } catch (e: InternalException) {
+            Logger.log.fine("Couldn't list the members of $uid: $e")
+            false
+        }
+
+        private fun online(): Boolean {
+            val cm = ContextCompat.getSystemService(context, ConnectivityManager::class.java)!!
+            val capabilities = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+            return capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
         }
 
         override fun onCleared() {

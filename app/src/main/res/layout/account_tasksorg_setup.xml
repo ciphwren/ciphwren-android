@@ -47,6 +47,14 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/cw_text_secondary" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/account_tasksorg_subscription"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/cw_text_secondary" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/install"
                 android:layout_width="wrap_content"
@@ -80,6 +88,7 @@
                 android:textColor="@color/cw_text" />
 
             <LinearLayout
+                android:id="@+id/server_url_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
