@@ -17,6 +17,7 @@ import at.bitfire.vcard4android.ContactsStorageException
 import com.ciphwren.android.R
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.resource.LocalAddressBook
+import com.ciphwren.android.syncstatus.SyncStatusStore
 import com.ciphwren.android.ui.setup.LoginActivity
 import java.util.*
 import java.util.logging.Level
@@ -40,6 +41,9 @@ class AccountAuthenticatorService: Service(), OnAccountsUpdateListener {
             for (account in am.getAccountsByType(context.getString(R.string.account_type))) {
                 accountNames.add(account.name)
             }
+
+            // the sync status of removed accounts
+            SyncStatusStore.getInstance(context).retainAccounts(accountNames)
 
             // delete orphaned address book accounts
             for (addrBookAccount in am.getAccountsByType(context.getString(R.string.account_type_address_book))) {

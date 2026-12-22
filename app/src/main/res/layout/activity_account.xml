@@ -23,6 +23,17 @@
 			  android:layout_height="wrap_content"
 			  android:padding="@dimen/activity_margin">
 
+		<TextView
+		    android:id="@+id/sync_status"
+		    android:layout_width="match_parent"
+		    android:layout_height="wrap_content"
+		    android:layout_marginBottom="8dp"
+		    android:paddingLeft="4dp"
+		    android:paddingRight="4dp"
+		    android:textAppearance="?android:attr/textAppearanceMedium"
+		    android:textColor="@color/cw_text_secondary"
+		    tools:text="Last sync: 2 minutes ago"/>
+
 		<androidx.cardview.widget.CardView
 		    android:id="@+id/carddav"
 		    android:layout_width="match_parent"

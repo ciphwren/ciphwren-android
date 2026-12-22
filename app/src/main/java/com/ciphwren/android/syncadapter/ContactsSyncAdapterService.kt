@@ -16,7 +16,11 @@ import com.ciphwren.android.Constants
 import com.ciphwren.android.InvalidAccountException
 import com.ciphwren.android.R
 import com.ciphwren.android.log.Logger
+import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalAddressBook
+import com.ciphwren.android.syncstatus.SyncResultKind
+import com.ciphwren.android.syncstatus.SyncStatusStore
+import java.util.logging.Level
 
 class ContactsSyncAdapterService : SyncAdapterService() {
 
@@ -26,6 +30,21 @@ class ContactsSyncAdapterService : SyncAdapterService() {
 
 
     private class ContactsSyncAdapter(context: Context) : SyncAdapterService.SyncAdapter(context) {
+        /** [account] is the account of one address book, so this records the failure for its collection. */
+        override fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) {
+            try {
+                val addressBook = LocalAddressBook(context, account, null)
+                val store = SyncStatusStore.getInstance(context)
+                val mainAccountName = addressBook.mainAccount.name
+                val record = store.collection(mainAccountName, addressBook.url)
+                if (record == null || record.lastAttempt < startedAt)
+                    store.recordFailed(mainAccountName, addressBook.url, CollectionType.ADDRESS_BOOK, kind)
+            } catch (e: IllegalStateException) {
+                // address book account without main account or URL
+                Logger.log.log(Level.WARNING, "Couldn't record the sync status of address book $account", e)
+            }
+        }
+
         override fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
             val addressBook = LocalAddressBook(context, account, provider)
 

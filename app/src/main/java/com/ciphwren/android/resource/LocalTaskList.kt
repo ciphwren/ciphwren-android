@@ -107,7 +107,7 @@ class LocalTaskList private constructor(
     override fun count(): Long {
         try {
             val cursor = provider.client.query(
-                    TaskProvider.syncAdapterUri(provider.tasksUri(), account), null,
+                    TaskProvider.syncAdapterUri(provider.tasksUri(), account), arrayOf(Tasks._ID),
                     Tasks.LIST_ID + "=?", arrayOf(id.toString()), null)
             try {
                 return cursor?.count?.toLong()!!

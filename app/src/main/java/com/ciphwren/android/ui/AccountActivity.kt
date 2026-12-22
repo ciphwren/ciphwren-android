@@ -27,6 +27,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
@@ -43,6 +44,9 @@ import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalAddressBook
 import com.ciphwren.android.resource.LocalCalendar
 import com.ciphwren.android.syncadapter.requestSync
+import com.ciphwren.android.syncstatus.AccountSyncStatus
+import com.ciphwren.android.syncstatus.SyncStatusStore
+import com.ciphwren.android.syncstatus.statusLine
 import com.ciphwren.android.ui.etebase.CollectionActivity
 import com.ciphwren.android.ui.etebase.InvitationsActivity
 import com.ciphwren.android.utils.HintManager
@@ -61,6 +65,7 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
     private lateinit var account: Account
     private lateinit var settings: AccountSettings
     private var accountInfo: AccountInfo? = null
+    private lateinit var syncStatus: LiveData<AccountSyncStatus>
 
     internal var listCalDAV: ListView? = null
     internal var listCardDAV: ListView? = null
@@ -150,6 +155,9 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
         }
         model.loadAccount()
 
+        syncStatus = SyncStatusStore.getInstance(this).observe(account.name)
+        syncStatus.observe(this) { showSyncStatus(it) }
+
         if (settings.isEteSync1Account) {
             tbCardDAV.menu.findItem(R.id.create_addressbook).isVisible = false
             tbCalDAV.menu.findItem(R.id.create_calendar).isVisible = false
@@ -159,6 +167,18 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
             HintPopup.show(tbCardDAV, R.string.account_showcase_view_collection)
             HintManager.setHintSeen(this, HINT_VIEW_COLLECTION, true)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // the relative time of the last sync has moved on
+        syncStatus.value?.let { showSyncStatus(it) }
+    }
+
+    private fun showSyncStatus(status: AccountSyncStatus) {
+        val line = findViewById<TextView>(R.id.sync_status)
+        line.text = status.statusLine(this)
+        line.setTextColor(ContextCompat.getColor(this, if (status.latestProblem != null) R.color.cw_error else R.color.cw_text_secondary))
     }
 
     private fun showEteSync1Unsupported() {
@@ -514,6 +534,7 @@ class AccountActivity : BaseActivity(), Toolbar.OnMenuItemClickListener, PopupMe
             if (!settings.isEteSync1Account) {
                 withContext(Dispatchers.IO) {
                     EtebaseLocalCache.clearUserCache(context, account.name)
+                    SyncStatusStore.getInstance(context).removeAccount(account.name)
 
                     try {
                         val httpClient = HttpClient.Builder(context).build()

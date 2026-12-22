@@ -22,6 +22,8 @@ import com.ciphwren.android.*
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalTaskList
+import com.ciphwren.android.syncstatus.SyncResultKind
+import com.ciphwren.android.syncstatus.SyncStatusStore
 import org.dmfs.tasks.contract.TaskContract
 import java.util.*
 
@@ -36,6 +38,9 @@ class TasksSyncAdapterService: SyncAdapterService() {
             context: Context,
             private val name: ProviderName
     ): SyncAdapter(context) {
+        override fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) =
+                recordSyncFailureOfType(account, CollectionType.TASKS, kind, startedAt)
+
         override fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
 
             val taskProvider = TaskProvider.fromProviderClient(context, name, provider)
@@ -96,6 +101,7 @@ class TasksSyncAdapterService: SyncAdapterService() {
                 if (collection == null) {
                     Logger.log.fine("Deleting obsolete local taskList $url")
                     taskList.delete()
+                    url?.let { SyncStatusStore.getInstance(context).removeCollection(account.name, it) }
                 } else {
                     // remote CollectionInfo found for this local collection, update data
                     Logger.log.fine("Updating local taskList $url")

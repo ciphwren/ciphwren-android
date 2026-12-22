@@ -22,6 +22,8 @@ import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.HttpClient
 import com.ciphwren.android.R
 import com.ciphwren.android.resource.*
+import com.ciphwren.android.syncstatus.SyncResultKind
+import com.ciphwren.android.syncstatus.SyncStatusStore
 import com.ciphwren.android.ui.AccountsActivity
 import com.ciphwren.android.ui.DebugInfoActivity
 import com.ciphwren.android.ui.etebase.CollectionActivity
@@ -33,7 +35,7 @@ import java.util.*
 import java.util.logging.Level
 import javax.net.ssl.SSLHandshakeException
 
-abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, protected val account: Account, protected val settings: AccountSettings, protected val extras: Bundle, protected val authority: String, protected val syncResult: SyncResult, collectionUid: String, protected val serviceType: CollectionType, accountName: String): Closeable {
+abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, protected val account: Account, protected val settings: AccountSettings, protected val extras: Bundle, protected val authority: String, protected val syncResult: SyncResult, private val collectionUid: String, protected val serviceType: CollectionType, private val accountName: String): Closeable {
     protected val notificationManager: SyncNotification
     protected var localCollection: LocalCollection<T>? = null
 
@@ -92,10 +94,13 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
         syncItemsChanged = 0
 
         var syncPhase = R.string.sync_phase_prepare
+        // outcome for the sync status record
+        var error: Throwable? = null
         try {
             Logger.log.info("Sync phase: " + context.getString(syncPhase))
             if (!prepare()) {
                 Logger.log.info("No reason to synchronize, aborting")
+                recordSyncStatus(null)
                 return
             }
 
@@ -170,6 +175,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
 
             Logger.log.info("Finished sync with CTag=$remoteCTag")
         } catch (e: SSLHandshakeException) {
+            error = e
             syncResult.stats.numIoExceptions++
 
             notificationManager.setThrowable(e)
@@ -177,23 +183,29 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             detailsIntent.putExtra(KEY_ACCOUNT, account)
             notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         } catch (e: FileNotFoundException) {
+            error = e
             notificationManager.setThrowable(e)
             val detailsIntent = notificationManager.detailsIntent
             detailsIntent.putExtra(KEY_ACCOUNT, account)
             notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         } catch (e: IOException) {
+            error = e
             Logger.log.log(Level.WARNING, "I/O exception during sync, trying again later", e)
             syncResult.stats.numIoExceptions++
         } catch (e: EtebaseException.TemporaryServerException) {
+            error = e
             syncResult.stats.numIoExceptions++
             syncResult.delayUntil = Constants.DEFAULT_RETRY_DELAY
         } catch (e: EtebaseException.Connection) {
+            error = e
             syncResult.stats.numIoExceptions++
             syncResult.delayUntil = Constants.DEFAULT_RETRY_DELAY
         } catch (e: InterruptedException) {
-            // Restart sync if interrupted
+            // Restart sync if interrupted; the restarted sync records the status
             syncResult.fullSyncRequested = true
+            return
         } catch (e: Exception) {
+            error = e
             if (e is EtebaseException.Unauthorized) {
                 syncResult.stats.numAuthExceptions++
             } else if (e is CalendarStorageException || e is ContactsStorageException) {
@@ -213,6 +225,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
 
             notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         } catch (e: OutOfMemoryError) {
+            error = e
             syncResult.stats.numParseExceptions++
             notificationManager.setThrowable(e)
             val detailsIntent = notificationManager.detailsIntent
@@ -220,7 +233,30 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         }
 
+        recordSyncStatus(error)
     }
+
+    /** Writes the sync status record of this collection: completed if there's no [error], else failed. */
+    private fun recordSyncStatus(error: Throwable?) {
+        val store = SyncStatusStore.getInstance(context)
+        val kind = SyncResultKind.of(error, numDiscarded)
+        if (error == null)
+            store.recordCompleted(accountName, collectionUid, serviceType, kind, countLocalItems())
+        else
+            store.recordFailed(accountName, collectionUid, serviceType, kind)
+    }
+
+    /** The number of items in the local collection; null if the provider can't tell (that doesn't fail the sync). */
+    private fun countLocalItems(): Long? =
+            try {
+                localCollection!!.count()
+            } catch (e: ContactsStorageException) {
+                Logger.log.log(Level.WARNING, "Couldn't count the local items", e)
+                null
+            } catch (e: CalendarStorageException) {
+                Logger.log.log(Level.WARNING, "Couldn't count the local items", e)
+                null
+            }
 
     private fun notifyUserOnSync() {
         val changeNotification = context.defaultSharedPreferences.getBoolean(App.CHANGE_NOTIFICATION, true)
