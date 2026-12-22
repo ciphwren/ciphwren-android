@@ -227,10 +227,9 @@
     <string name="invitations_reject">Reject</string>
 
     <!-- JournalItemActivity -->
-    <string name="about">About</string>
-    <string name="journal_item_tab_main">Main</string>
+    <string name="journal_item_tab_details">Details</string>
     <string name="journal_item_tab_revisions">Revisions</string>
-    <string name="journal_item_tab_raw">Raw</string>
+    <string name="journal_item_show_source">Show source</string>
     <string name="journal_item_attendees">Attendees</string>
     <string name="journal_item_reminders">Reminders</string>
     <string name="journal_item_phone">Phone</string>
@@ -245,10 +244,89 @@
     <string name="journal_item_anniversary">Anniversary</string>
     <string name="journal_item_birthday">Birthday</string>
     <string name="journal_item_relation">Relation</string>
-    <string name="journal_item_member">Member</string>
-    <string name="journal_item_member_count">Member Count</string>
     <string name="journal_item_restore_action">Restore state</string>
     <string name="journal_item_restore_dialog_body">Successfully restored the entry to previous state.</string>
+
+    <!-- item details -->
+    <string name="item_details_error">This item can\'t be shown. Its source text is under \"Show source\" in the menu.</string>
+    <string name="item_details_photo">Photo</string>
+    <string name="item_details_when">When</string>
+    <string name="item_details_time_zone">Time zone</string>
+    <!-- %1$s: time zone name, %2$s: time zone ID such as Europe/Berlin -->
+    <string name="item_details_time_zone_name">%1$s (%2$s)</string>
+    <!-- %s: the event's time in its own time zone -->
+    <string name="item_details_time_zone_local">%s in that time zone</string>
+    <string name="item_details_repeat">Repeats</string>
+    <string name="item_details_location">Location</string>
+    <string name="item_details_description">Description</string>
+    <string name="item_details_organizer">Organizer</string>
+    <string name="item_details_status">Status</string>
+    <string name="item_details_start">Start</string>
+    <string name="item_details_due">Due</string>
+    <string name="item_details_completed">Completed</string>
+    <string name="item_details_progress">Progress</string>
+    <string name="item_details_progress_value">%d%%</string>
+    <string name="item_details_priority">Priority</string>
+    <string name="item_details_priority_high">High</string>
+    <string name="item_details_priority_medium">Medium</string>
+    <string name="item_details_priority_low">Low</string>
+    <string name="item_details_status_tentative">Tentative</string>
+    <string name="item_details_status_confirmed">Confirmed</string>
+    <string name="item_details_status_cancelled">Cancelled</string>
+    <string name="item_details_status_needs_action">Needs action</string>
+    <string name="item_details_status_in_process">In progress</string>
+    <string name="item_details_status_completed">Completed</string>
+    <!-- %1$s: name, %2$s: e-mail address -->
+    <string name="item_details_person">%1$s (%2$s)</string>
+    <!-- %1$s: attendee, %2$s: their reply or role, such as "accepted" -->
+    <string name="item_details_attendee">%1$s · %2$s</string>
+    <string name="item_details_attendee_accepted">accepted</string>
+    <string name="item_details_attendee_declined">declined</string>
+    <string name="item_details_attendee_tentative">maybe</string>
+    <string name="item_details_attendee_needs_action">no reply yet</string>
+    <string name="item_details_attendee_delegated">delegated</string>
+    <string name="item_details_attendee_chair">chair</string>
+    <string name="item_details_attendee_optional">optional</string>
+    <string name="item_details_attendee_non_participant">for information</string>
+    <!-- %s: a time span such as "15 minutes" -->
+    <string name="item_details_reminder_before_start">%s before the start</string>
+    <string name="item_details_reminder_after_start">%s after the start</string>
+    <string name="item_details_reminder_before_end">%s before the end</string>
+    <string name="item_details_reminder_after_end">%s after the end</string>
+    <string name="item_details_reminder_at_start">At the start</string>
+    <string name="item_details_reminder_at_end">At the end</string>
+    <string name="item_details_repeat_daily">Every day</string>
+    <string name="item_details_repeat_weekly">Every week</string>
+    <string name="item_details_repeat_monthly">Every month</string>
+    <string name="item_details_repeat_yearly">Every year</string>
+    <!-- %1$s: "Every week", %2$s: weekdays such as "Monday, Thursday" -->
+    <string name="item_details_repeat_on_days">%1$s on %2$s</string>
+    <!-- %1$s: "Every month", %2$d: day of the month -->
+    <string name="item_details_repeat_on_day_of_month">%1$s on day %2$d</string>
+    <string name="item_details_repeat_on_last_day">%1$s on the last day</string>
+    <!-- %1$s: "Every month", %2$s: first/second/…/last, %3$s: weekday -->
+    <string name="item_details_repeat_on_weekday">%1$s on the %2$s %3$s</string>
+    <string-array name="item_details_repeat_weeks">
+        <item>first</item>
+        <item>second</item>
+        <item>third</item>
+        <item>fourth</item>
+        <item>fifth</item>
+    </string-array>
+    <string name="item_details_repeat_week_last">last</string>
+    <!-- %1$s: "Every year", %2$s: date such as "5 March" -->
+    <string name="item_details_repeat_on_date">%1$s on %2$s</string>
+    <!-- %1$s: the rule, %2$s: last date -->
+    <string name="item_details_repeat_until">%1$s, until %2$s</string>
+    <string name="item_details_type_mobile">Mobile</string>
+    <string name="item_details_type_home">Home</string>
+    <string name="item_details_type_work">Work</string>
+    <string name="item_details_type_fax">Fax</string>
+    <string name="item_details_type_pager">Pager</string>
+    <string name="item_details_type_other">Other</string>
+    <string name="item_details_job_title">Job title</string>
+    <string name="item_details_groups">Groups</string>
+    <string name="item_details_members">Members</string>
 
 
     <!-- PermissionsActivity -->
@@ -467,9 +545,6 @@
     <string name="import_button_file">From File</string>
     <string name="import_button_local">From Account</string>
     <string name="import_select_account">Select Account</string>
-
-    <!-- Event (from Etar) -->
-    <string name="event_info_organizer">Organizer:</string>
 
     <!-- Notifications -->
     <string name="notification_channel_name">Ciphwren</string>
