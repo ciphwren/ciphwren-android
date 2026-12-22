@@ -16,12 +16,11 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.IdRes
 import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationManagerCompat
 import at.bitfire.ical4android.TaskProvider.Companion.TASK_PROVIDERS
 import at.bitfire.ical4android.TaskProvider.ProviderName
-import com.ciphwren.android.Constants
 import com.ciphwren.android.R
 import com.ciphwren.android.resource.LocalTaskList
+import com.ciphwren.android.syncadapter.SyncProblemNotification
 
 class PermissionsActivity : BaseActivity() {
     private val requestPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -49,8 +48,7 @@ class PermissionsActivity : BaseActivity() {
         val needTasksOrgPermissions = setupPermissions(ProviderName.TasksOrg, R.id.tasksorg_permissions)
 
         if (!noCalendarPermissions && !noContactsPermissions && !(needOpenTaskPermissions || needTasksOrgPermissions)) {
-            val nm = NotificationManagerCompat.from(this)
-            nm.cancel(Constants.NOTIFICATION_PERMISSIONS)
+            SyncProblemNotification.cancelPermissionProblems(this)
 
             finish()
         }

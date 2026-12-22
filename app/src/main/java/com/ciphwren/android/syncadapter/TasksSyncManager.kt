@@ -36,9 +36,6 @@ class TasksSyncManager(
         taskList: LocalTaskList
 ): SyncManager<LocalTask>(context, account, accountSettings, extras, authority, syncResult, taskList.url!!, CollectionType.TASKS, account.name) {
 
-    override val syncErrorTitle: String
-        get() = context.getString(R.string.sync_error_tasks, account.name)
-
     override val syncSuccessfullyTitle: String
         get() = context.getString(R.string.sync_successfully_tasks, localTaskList().name!!,
                 account.name)

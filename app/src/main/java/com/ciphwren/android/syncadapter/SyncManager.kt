@@ -9,14 +9,13 @@ package com.ciphwren.android.syncadapter
 
 import android.accounts.Account
 import android.content.Context
-import android.content.Intent
 import android.content.SyncResult
 import android.os.Bundle
+import androidx.annotation.StringRes
 import at.bitfire.ical4android.CalendarStorageException
 import at.bitfire.vcard4android.ContactsStorageException
 import com.etebase.client.*
 import com.ciphwren.android.*
-import com.ciphwren.android.Constants.KEY_ACCOUNT
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.HttpClient
@@ -24,19 +23,17 @@ import com.ciphwren.android.R
 import com.ciphwren.android.resource.*
 import com.ciphwren.android.syncstatus.SyncResultKind
 import com.ciphwren.android.syncstatus.SyncStatusStore
-import com.ciphwren.android.ui.AccountsActivity
-import com.ciphwren.android.ui.DebugInfoActivity
+import com.ciphwren.android.syncstatus.logLevel
 import com.ciphwren.android.ui.etebase.CollectionActivity
+import com.ciphwren.android.utils.NotificationUtils
 import com.ciphwren.android.utils.defaultSharedPreferences
 import java.io.Closeable
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.*
 import java.util.logging.Level
-import javax.net.ssl.SSLHandshakeException
 
 abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, protected val account: Account, protected val settings: AccountSettings, protected val extras: Bundle, protected val authority: String, protected val syncResult: SyncResult, private val collectionUid: String, protected val serviceType: CollectionType, private val accountName: String): Closeable {
-    protected val notificationManager: SyncNotification
     protected var localCollection: LocalCollection<T>? = null
 
     protected val httpClient: HttpClient = HttpClient.Builder(context).setForeground(false).build()
@@ -67,15 +64,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
     private var localDeleted: List<T>? = null
     protected var localDirty: List<T> = LinkedList()
 
-    protected abstract val syncErrorTitle: String
-
     protected abstract val syncSuccessfullyTitle: String
-
-    init {
-        // dismiss previous error notifications
-        notificationManager = SyncNotification(context, collectionUid, notificationId())
-        notificationManager.cancel()
-    }
 
     protected abstract fun notificationId(): Int
 
@@ -100,7 +89,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             Logger.log.info("Sync phase: " + context.getString(syncPhase))
             if (!prepare()) {
                 Logger.log.info("No reason to synchronize, aborting")
-                recordSyncStatus(null)
+                onSyncEnded(null, syncPhase)
                 return
             }
 
@@ -168,29 +157,14 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             Logger.log.info("Sync phase: " + context.getString(syncPhase))
             postProcess()
 
-            if (numDiscarded > 0) {
-                notifyDiscardedChange()
-            }
             notifyUserOnSync()
 
             Logger.log.info("Finished sync with CTag=$remoteCTag")
-        } catch (e: SSLHandshakeException) {
-            error = e
-            syncResult.stats.numIoExceptions++
-
-            notificationManager.setThrowable(e)
-            val detailsIntent = notificationManager.detailsIntent
-            detailsIntent.putExtra(KEY_ACCOUNT, account)
-            notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         } catch (e: FileNotFoundException) {
             error = e
-            notificationManager.setThrowable(e)
-            val detailsIntent = notificationManager.detailsIntent
-            detailsIntent.putExtra(KEY_ACCOUNT, account)
-            notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         } catch (e: IOException) {
+            // includes SSLHandshakeException; trying again later
             error = e
-            Logger.log.log(Level.WARNING, "I/O exception during sync, trying again later", e)
             syncResult.stats.numIoExceptions++
         } catch (e: EtebaseException.TemporaryServerException) {
             error = e
@@ -213,37 +187,33 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             } else {
                 syncResult.stats.numParseExceptions++
             }
-
-            notificationManager.setThrowable(e)
-
-            val detailsIntent = notificationManager.detailsIntent
-            detailsIntent.putExtra(KEY_ACCOUNT, account)
-            if (e !is EtebaseException.Unauthorized) {
-                detailsIntent.putExtra(DebugInfoActivity.KEY_AUTHORITY, authority)
-                detailsIntent.putExtra(DebugInfoActivity.KEY_PHASE, syncPhase)
-            }
-
-            notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         } catch (e: OutOfMemoryError) {
             error = e
             syncResult.stats.numParseExceptions++
-            notificationManager.setThrowable(e)
-            val detailsIntent = notificationManager.detailsIntent
-            detailsIntent.putExtra(KEY_ACCOUNT, account)
-            notificationManager.notify(syncErrorTitle, context.getString(syncPhase))
         }
 
-        recordSyncStatus(error)
+        onSyncEnded(error, syncPhase)
     }
 
-    /** Writes the sync status record of this collection: completed if there's no [error], else failed. */
-    private fun recordSyncStatus(error: Throwable?) {
+    /**
+     * Writes the sync status record of this collection, completed if there's no [error], else failed in
+     * [syncPhase], and notifies the user of a problem: discarded changes or the failure.
+     */
+    private fun onSyncEnded(error: Throwable?, @StringRes syncPhase: Int) {
         val store = SyncStatusStore.getInstance(context)
         val kind = SyncResultKind.of(error, numDiscarded)
-        if (error == null)
+        val problems = SyncProblemNotification(context, Account(accountName, App.accountType), serviceType)
+        if (error == null) {
             store.recordCompleted(accountName, collectionUid, serviceType, kind, countLocalItems())
-        else
+            if (numDiscarded > 0)
+                problems.showDiscardedChanges(collectionUid, cachedCollection.meta.name, numDiscarded)
+        } else {
+            Logger.log.log(kind.logLevel, "Sync of collection $collectionUid failed while ${context.getString(syncPhase)}: $kind", error)
             store.recordFailed(accountName, collectionUid, serviceType, kind)
+            // no record when the account was removed meanwhile
+            val failures = store.collection(accountName, collectionUid)?.consecutiveFailures ?: return
+            problems.showFailure(kind, failures, error, authority, syncPhase)
+        }
     }
 
     /** The number of items in the local collection; null if the provider can't tell (that doesn't fail the sync). */
@@ -265,11 +235,10 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
             return
         }
 
-        val notificationHelper = SyncNotification(context,
-                System.currentTimeMillis().toString(), notificationId())
         val resources = context.resources
         val intent = CollectionActivity.newIntent(context, account, cachedCollection.col.uid())
-        notificationHelper.notify(syncSuccessfullyTitle,
+        NotificationUtils.notifySyncStatus(context, System.currentTimeMillis().toString(), notificationId(),
+                syncSuccessfullyTitle,
                 String.format(context.getString(R.string.sync_successfully_modified),
                         resources.getQuantityString(R.plurals.sync_successfully,
                                 syncItemsTotal, syncItemsTotal)),
@@ -278,7 +247,7 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
                                 syncItemsChanged, syncItemsChanged),
                         resources.getQuantityString(R.plurals.sync_successfully,
                                 syncItemsDeleted, syncItemsDeleted)),
-                intent)
+                intent, R.drawable.ic_sync_dark)
     }
 
     /**
@@ -544,12 +513,6 @@ abstract class SyncManager<T: LocalResource<*>>(protected val context: Context, 
      */
     @Throws(CalendarStorageException::class, ContactsStorageException::class)
     protected open fun postProcess() {
-    }
-
-    private fun notifyDiscardedChange() {
-        val notification = SyncNotification(context, "discarded_${cachedCollection.col.uid()}", notificationId())
-        val intent = Intent(context, AccountsActivity::class.java)
-        notification.notify(context.getString(R.string.sync_journal_readonly, cachedCollection.meta.name), context.getString(R.string.sync_journal_readonly_message, numDiscarded), null, intent, R.drawable.ic_error_light)
     }
 
     companion object {

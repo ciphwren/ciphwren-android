@@ -14,9 +14,12 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationChannelGroup
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -79,6 +82,20 @@ object NotificationUtils {
             builder.setLargeIcon(App.getLauncherBitmap(context))
 
         return builder
+    }
+
+    /** Shows a notification about what a sync did (not a problem) that opens [intent] and goes away when tapped. */
+    fun notifySyncStatus(context: Context, tag: String, id: Int, title: String, text: String, bigText: String?, intent: Intent, @DrawableRes icon: Int) {
+        val builder = newBuilder(context, CHANNEL_SYNC_STATUS)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setSmallIcon(icon)
+                .setContentIntent(PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        if (bigText != null)
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
+        notifyIfPermitted(context, tag, id, builder.build())
     }
 
     /**

@@ -227,10 +227,9 @@
             android:theme="@style/AppTheme.NoActionBar"
             android:parentActivityName=".ui.AccountsActivity"/>
 
-        <activity
-            android:name=".syncadapter.SyncNotification$NotificationHandlerActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Transparent" />
+        <receiver
+            android:name=".syncadapter.SyncProblemNotification$RetryReceiver"
+            android:exported="false" />
 
         <activity
             android:name=".ui.AppSettingsActivity"

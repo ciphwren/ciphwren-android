@@ -16,7 +16,6 @@ import com.ciphwren.android.*
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalCalendar
-import com.ciphwren.android.syncstatus.SyncResultKind
 import com.ciphwren.android.syncstatus.SyncStatusStore
 import java.util.*
 
@@ -27,8 +26,7 @@ class CalendarsSyncAdapterService : SyncAdapterService() {
 
 
     private class SyncAdapter(context: Context) : SyncAdapterService.SyncAdapter(context) {
-        override fun recordSyncFailure(account: Account, kind: SyncResultKind, startedAt: Long) =
-                recordSyncFailureOfType(account, CollectionType.CALENDAR, kind, startedAt)
+        override val collectionType = CollectionType.CALENDAR
 
         override fun onPerformSyncDo(account: Account, extras: Bundle, authority: String, provider: ContentProviderClient, syncResult: SyncResult) {
             val settings = AccountSettings(context, account)

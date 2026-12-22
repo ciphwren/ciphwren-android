@@ -25,6 +25,7 @@ import com.ciphwren.android.model.CollectionType
 import com.ciphwren.android.resource.LocalCalendar
 import com.ciphwren.android.resource.LocalEvent
 import com.ciphwren.android.utils.EventEmailInvitation
+import com.ciphwren.android.utils.NotificationUtils
 import java.io.IOException
 import java.io.StringReader
 
@@ -33,9 +34,6 @@ import java.io.StringReader
  * Synchronization manager for CardDAV collections; handles contacts and groups.
  */
 class CalendarSyncManager(context: Context, account: Account, settings: AccountSettings, extras: Bundle, authority: String, result: SyncResult, calendar: LocalCalendar) : SyncManager<LocalEvent>(context, account, settings, extras, authority, result, calendar.name!!, CollectionType.CALENDAR, account.name) {
-
-    override val syncErrorTitle: String
-        get() = context.getString(R.string.sync_error_calendar, account.name)
 
     override val syncSuccessfullyTitle: String
         get() = context.getString(R.string.sync_successfully_calendar, localCalendar().displayName,
@@ -111,8 +109,7 @@ class CalendarSyncManager(context: Context, account: Account, settings: AccountS
     private fun createInviteAttendeesNotification(event: Event, icsContent: String) {
         val intent = EventEmailInvitation(context, account).createIntent(event, icsContent)
         if (intent != null) {
-            val notificationHelper = SyncNotification(context, icsContent, event.hashCode())
-            notificationHelper.notify(
+            NotificationUtils.notifySyncStatus(context, icsContent, event.hashCode(),
                     context.getString(
                             R.string.sync_calendar_attendees_notification_title, event.summary),
                     context.getString(R.string.sync_calendar_attendees_notification_content), null,

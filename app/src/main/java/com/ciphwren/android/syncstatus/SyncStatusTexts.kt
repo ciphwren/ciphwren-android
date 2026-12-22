@@ -11,6 +11,7 @@ import android.content.Context
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import com.ciphwren.android.R
+import java.util.logging.Level
 
 /** What a sync that ended this way means for the user, as a sentence. */
 @get:StringRes
@@ -23,6 +24,13 @@ val SyncResultKind.text: Int
         SyncResultKind.PERMISSION_MISSING -> R.string.sync_result_permission_missing
         SyncResultKind.CONFLICT -> R.string.sync_result_conflict
         SyncResultKind.OTHER -> R.string.sync_result_other
+    }
+
+/** How loud a failed sync of this kind is logged: problems that usually fix themselves are warnings. */
+val SyncResultKind.logLevel: Level
+    get() = when (this) {
+        SyncResultKind.NETWORK, SyncResultKind.SERVER_TEMPORARY -> Level.WARNING
+        else -> Level.SEVERE
     }
 
 /** [time] relative to [now], locale-aware: "just now", "5 minutes ago", "yesterday", a date. */
