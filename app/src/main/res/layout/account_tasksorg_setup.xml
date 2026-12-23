@@ -45,9 +45,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:accessibilityHeading="true"
                 android:text="@string/account_tasksorg_title"
                 android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="@color/cw_text" />
+                android:textColor="@color/cw_text"
+                tools:ignore="UnusedAttribute" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -142,9 +144,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:accessibilityHeading="true"
                     android:text="@string/account_opentasks_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textColor="@color/cw_text" />
+                    android:textColor="@color/cw_text"
+                    tools:ignore="UnusedAttribute" />
 
                 <TextView
                     android:layout_width="match_parent"
