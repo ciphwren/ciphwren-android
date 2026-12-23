@@ -189,9 +189,6 @@
     <string name="login_username_error">נדרש שם משתמש תקני</string>
     <string name="login_username">שם משתמש</string>
     <string name="login_title">הוסף חשבון</string>
-    <string name="permissions_tasks_org_request">נדרשות הרשאות Tasks.org</string>
-    <string name="permissions_tasks_org_details">כדי לסנכרן משימות עם רשימות המשימות הקיימות שלך, על Ciphwren לגשת ל-Tasks.org.</string>
-    <string name="permissions_tasks_org">הרשאות Tasks.org</string>
     <string name="permissions_opentasks_request">נדרשות הרשאות OpenTasks</string>
     <string name="permissions_opentasks_details">כדי לסנכרן משימות עם רשימות המשימות הקיימות שלך, על Ciphwren לגשת ל- OpenTasks.</string>
     <string name="permissions_opentasks">הרשאות OpenTasks</string>

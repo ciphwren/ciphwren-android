@@ -308,9 +308,6 @@
     <string name="login_custom_server">Ciphwren Server URL</string>
     <string name="login_username_error">Geldige gebruikersnaam vereist</string>
     <string name="login_username">Gebruikersnaam</string>
-    <string name="permissions_tasks_org_request">Vraag Tasks.org permissies aan</string>
-    <string name="permissions_tasks_org_details">Om taken met uw lokale takenlijst te synchroniseren moet Ciphwren toegang hebben tot Tasks.org.</string>
-    <string name="permissions_tasks_org">Tasks.org permissies</string>
     <string name="permissions_opentasks_details">Om taken te synchroniseren met uw lokale takenlijst moet Ciphwren toegang hebben tot OpenTasks.</string>
     <string name="permissions_contacts_details">Om adresboeken met uw lokale contacten te synchroniseren moet Ciphwren toegang hebben tot uw contacten.</string>
     <string name="permissions_calendar_details">Om kalenderevenementen met uw lokale kalenders te synchroniseren moet Ciphwren toegang hebben tot uw kalenders.</string>

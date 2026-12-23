@@ -319,9 +319,6 @@
     <string name="login_encryption_set_new_password">Ustaw swoje hasło szyfrowania poniżej i upewnij się, że je zapamiętałeś, ponieważ *nie można* go odzyskać jeśli zostanie utracone!</string>
     <string name="login_username_error">Nazwa użytkownika powinna mieć co najmniej 6 znaków i składać się wyłącznie z liter, cyfr i znaków ./-/_.</string>
     <string name="login_username">Nazwa użytkownika</string>
-    <string name="permissions_tasks_org_request">Poproś o uprawnienia do Tasks.org</string>
-    <string name="permissions_tasks_org_details">Aby synchronizować zadania z lokalnymi listami zadań, Ciphwren musi mieć dostęp do Tasks.org.</string>
-    <string name="permissions_tasks_org">Uprawnienia Tasks.org</string>
     <string name="journal_item_restore_dialog_body">Pomyślnie przywrócono do poprzedniego stanu.</string>
     <string name="journal_item_restore_action">Przywróć stan</string>
     <string name="journal_item_tab_revisions">Rewizje</string>

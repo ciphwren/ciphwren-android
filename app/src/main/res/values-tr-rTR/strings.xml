@@ -217,9 +217,6 @@
     <string name="login_encryption_password">Şifreleme Parolası</string>
     <string name="login_custom_server_error">Geçersiz URL bulundu, https:// eklemeyi mi unuttunuz?</string>
     <string name="login_custom_server">Ciphwren Sunucu URL\'si</string>
-    <string name="permissions_tasks_org_request">Tasks.org izinlerini iste</string>
-    <string name="permissions_tasks_org_details">Görevleri yerel görev listelerinizle eşzamanlamak için Ciphwren\'in Tasks.org\'a erişmesi gerekiyor.</string>
-    <string name="permissions_tasks_org">Tasks.org izinleri</string>
     <string name="permissions_opentasks_details">Görevleri yerel görev listelerinizle eşzamanlamak için Ciphwren\'in OpenTasks\'a erişmesi gerekiyor.</string>
     <string name="permissions_contacts_details">Adres defterlerini yerel kişilerinizle eşzamanlamak için Ciphwren\'in kişilerinize erişmesi gerekiyor.</string>
     <string name="permissions_calendar_details">Takvim etkinliklerini yerel takvimlerinizle eşzamanlamak için Ciphwren\'in takvimlerinize erişmesi gerekiyor.</string>

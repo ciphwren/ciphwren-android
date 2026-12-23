@@ -238,9 +238,6 @@
     <string name="login_custom_server">Ciphwren-Server-URL</string>
     <string name="login_username_error">Der Benutzername sollte mindestens 6 Zeichen lang sein und nur aus Buchstaben, Ziffern und ./-/_ bestehen.</string>
     <string name="login_username">Benutzername</string>
-    <string name="permissions_tasks_org_request">Tasks.org-Berechtigungen anfordern</string>
-    <string name="permissions_tasks_org_details">Um Aufgaben mit Ihren lokalen Aufgabenlisten zu synchronisieren, muss Ciphwren auf Tasks.org zugreifen.</string>
-    <string name="permissions_tasks_org">Tasks.org-Berechtigungen</string>
     <string name="journal_item_restore_dialog_body">Der Eintrag wurde erfolgreich in den vorherigen Zustand wiederhergestellt.</string>
     <string name="journal_item_restore_action">Zustand wiederherstellen</string>
     <string name="journal_item_member_count">Mitgliederanzahl</string>

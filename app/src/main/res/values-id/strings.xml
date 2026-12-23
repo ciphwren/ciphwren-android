@@ -50,9 +50,6 @@
     <string name="login_username_error">Nama pengguna minimal harus 6 karakter dan hanya terdiri dari huruf, angka dan ./-/_.</string>
     <string name="login_username">Nama pengguna</string>
     <string name="login_title">Tambah akun</string>
-    <string name="permissions_tasks_org_request">Meminta izin Tasks.org</string>
-    <string name="permissions_tasks_org_details">Untuk menyinkronkan tugas dengan daftar tugas lokal Anda, Ciphwren perlu mengakses Tasks.org.</string>
-    <string name="permissions_tasks_org">Izin Tasks.org</string>
     <string name="permissions_opentasks_request">Meminta izin OpenTasks</string>
     <string name="permissions_opentasks_details">Untuk menyinkronkan tugas dengan daftar tugas lokal Anda, Ciphwren perlu mengakses OpenTasks.</string>
     <string name="permissions_opentasks">Izin OpenTasks</string>

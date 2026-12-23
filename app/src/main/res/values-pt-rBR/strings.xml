@@ -252,7 +252,6 @@
     <string name="collection_members_adding">Convidando usuário</string>
     <string name="settings_manage_account_summary">Altere suas informações de pagamento, plano, e outras configurações da conta</string>
     <string name="signup_password_restrictions">A senha deve ter pelo menos 8 caracteres</string>
-    <string name="permissions_tasks_org">Permissões do Tasks.org</string>
     <string name="import_account_top_notice">Escolha uma conta da qual importar todas as entradas.</string>
     <string name="edit_collection">Editar coleção</string>
     <string name="notification_channel_sync">Sincronização</string>
@@ -271,7 +270,6 @@
     <string name="change_encryption_password_are_you_sure">Tem certeza que quer continuar? O processo não pode ser interrompido ao meio, e pode demorar um pouco.</string>
     <string name="migrate_v2_wizard_welcome_body_extra">Certifique-se que tem uma conexão boa à internet e bateria suficiente, pois pode demorar um pouco.\nPara continuar, escolha abaixo se quer cadastrar uma conta nova do EteSync 2.0, ou se conectar com uma existente.</string>
     <string name="change_encryption_password_new_password">Nova senha de criptografia</string>
-    <string name="permissions_tasks_org_request">Solicitar permissões do Tasks.org</string>
     <string name="journal_item_job_description">Descrição do trabalho</string>
     <string name="sync_calendar_attendees_notification_title">%s</string>
     <string name="sync_calendar_attendees_email_subject">Convite: %s em %s</string>
@@ -329,7 +327,6 @@
     <string name="notification_channel_description">Notificações do Ciphwren</string>
     <string name="permissions_contacts_details">Para sincronizar listas de contatos com o seus contatos locais, o Ciphwren precisa acessar seus contatos.</string>
     <string name="app_name">Ciphwren</string>
-    <string name="permissions_tasks_org_details">Para sincronizar tarefas com suas listas de tarefas locais, o Ciphwren precisa acessar o Tasks.org.</string>
     <string name="startup_development_version_message">Essa é uma versão de desenvolvimento do Ciphwren. Fique ciente que alguns coisas podem não funcionarem como esperado. Nos dê um retorno construtivo para melhorar o Ciphwren.</string>
     <string name="view_collection_edit">Editar</string>
     <string name="login_service_details_description">Esta é a sua senha de autenticação, e *não* sua senha de criptografia!</string>

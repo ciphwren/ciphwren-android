@@ -232,9 +232,6 @@
     <string name="login_email_address_error">E-mail válido necessário</string>
     <string name="login_email_address">E-mail</string>
     <string name="login_title">Adicionar Conta</string>
-    <string name="permissions_tasks_org_request">Solicitar permissões do Tasks.org</string>
-    <string name="permissions_tasks_org_details">Para sincronizar tarefas com suas listas de tarefas locais, a Ciphwren precisa de acesso ao Tasks.org.</string>
-    <string name="permissions_tasks_org">Permissões Tasks.org</string>
     <string name="permissions_opentasks_request">Solicite permissões OpenTasks</string>
     <string name="permissions_opentasks_details">Para sincronizar tarefas com suas listas de tarefas locais, o Ciphwren precisa de acesso ao OpenTasks.</string>
     <string name="permissions_opentasks">Permissões OpenTasks</string>
