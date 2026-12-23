@@ -26,6 +26,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -84,6 +85,8 @@ class AccountActivity : BaseActivity(), Refreshable {
     private lateinit var syncStatus: LiveData<AccountSyncStatus>
     /** The server URL; null if the account has none (it's invalid then). */
     private var serverUrl: String? = null
+    /** Whether the user opened the Tasks.org steps while Tasks.org is already the tasks app. */
+    private var tasksOrgStepsOpened = false
     /** The rows shown per type, by collection UID; updated in place so that screen reader focus stays. */
     private val rowViews = CollectionType.entries.associateWith { LinkedHashMap<String, AccountCollectionRowBinding>() }
 
@@ -150,6 +153,10 @@ class AccountActivity : BaseActivity(), Refreshable {
         tasksOrgSetup = AccountTasksorgSetupBinding.inflate(layoutInflater, binding.tasks.notice, true)
         tasksOrgSetup.install.setOnClickListener { openAppInStore(this, TASKS_ORG_PACKAGE) }
         tasksOrgSetup.installOpentasks.setOnClickListener { openAppInStore(this, OPENTASKS_PACKAGE) }
+        tasksOrgSetup.connect.setOnClickListener {
+            tasksOrgStepsOpened = !tasksOrgStepsOpened
+            accountInfo?.let { showTasksOrgSetup(it) }
+        }
         tasksOrgSetup.serverUrl.text = serverUrl
         tasksOrgSetup.serverUrlRow.visibility = if (serverUrl == null) View.GONE else View.VISIBLE
         tasksOrgSetup.copyServerUrl.setOnClickListener { copyServerUrl() }
@@ -295,11 +302,23 @@ class AccountActivity : BaseActivity(), Refreshable {
         showSyncStatus()
     }
 
-    /** Without OpenTasks (the only tasks app Ciphwren syncs into), the card offering Tasks.org and OpenTasks. */
+    /**
+     * Without a tasks app, the card offering Tasks.org and OpenTasks. With Tasks.org as the tasks app, only a button
+     * opening the Tasks.org part: Tasks.org doesn't show Ciphwren's task lists yet (it lists sync apps by account type).
+     */
     private fun showTasksOrgSetup(info: AccountInfo) {
         val noTasksApp = info.taskdav != null && info.taskProvider == null
-        binding.tasks.notice.visibility = if (noTasksApp) View.VISIBLE else View.GONE
-        tasksOrgSetup.install.visibility = if (packageInstalled(this, TASKS_ORG_PACKAGE)) View.GONE else View.VISIBLE
+        val tasksOrgUsed = info.taskdav != null && info.taskProvider == TaskProvider.ProviderName.TasksOrg
+        binding.tasks.notice.visibility = if (noTasksApp || tasksOrgUsed) View.VISIBLE else View.GONE
+        tasksOrgSetup.connect.visibility = if (tasksOrgUsed) View.VISIBLE else View.GONE
+        tasksOrgSetup.card.visibility = if (noTasksApp || tasksOrgStepsOpened) View.VISIBLE else View.GONE
+        val noTasksAppViews = if (noTasksApp) View.VISIBLE else View.GONE
+        tasksOrgSetup.setupTitle.visibility = noTasksAppViews
+        tasksOrgSetup.tasksorgTitle.visibility = noTasksAppViews
+        tasksOrgSetup.install.visibility = noTasksAppViews
+        tasksOrgSetup.opentasks.visibility = noTasksAppViews
+        ViewCompat.setStateDescription(tasksOrgSetup.connect,
+                getString(if (tasksOrgStepsOpened) R.string.account_expanded else R.string.account_collapsed))
     }
 
     /** Shows the status card and the rows, from the sync status record and the loaded collections. */

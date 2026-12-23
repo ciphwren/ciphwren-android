@@ -3,8 +3,7 @@
 
 ## Unreleased
 * New look (Material 3). The account screen shows whether sync works: last sync or the last problem, the server, how many contacts, events and tasks are synced, and per collection its count, whether it is shared, and any sync problem. The sync status is kept only on the phone.
-* Without OpenTasks, the account screen explains how to get your tasks on the phone: Tasks.org (recommended), connected to your server through its own EteSync account, or OpenTasks, which Ciphwren syncs into.
-* Ciphwren no longer syncs tasks into Tasks.org, and the "Prefer Tasks.org" setting is removed: Tasks.org doesn't show task lists from Ciphwren, so they were stored there but hidden.
+* The account screen explains how to get your tasks on the phone: Tasks.org (recommended) or OpenTasks. Tasks.org doesn't show task lists from Ciphwren yet, so until it does the screen explains how to connect Tasks.org to your server through its own EteSync account.
 * An event, task or contact now shows all its details, and its History lists what changed in each version ("Location: Room 4 → Room 7"). Tap a version to see it or restore it; the raw text is under "Show source".
 * Security fingerprints are also shown as six words that two people can read to each other, when showing your own fingerprint, a member's, when inviting someone and when accepting an invitation.
 * Quick Settings tile "Ciphwren" to sync all accounts and see the last sync, and long-press shortcuts "Sync all accounts now" and "Show invitations" on the app icon.

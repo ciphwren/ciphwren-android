@@ -10,6 +10,11 @@
     <string name="app_settings_override_proxy_on">השתמש בהגדרות פרוקסי מותאמות אישית</string>
     <string name="app_settings_override_proxy">עקיפת הגדרות פרוקסי</string>
     <string name="app_settings_connection">קישוריות</string>
+    <string name="app_settings_prefer_tasksorg_snack">ייתכן ותיאלץ להסיר ולהוסיף מחדש את חשבונך בכדי ששינויים אלה ייכנסו לתוקפם.</string>
+    <string name="app_settings_prefer_tasksorg_off">המשימות יסתנכרנו עם OpenTasks אם מותקן</string>
+    <string name="app_settings_prefer_tasksorg_on">המשימות יסתנכרנו עם Tasks.org אם מותקן</string>
+    <string name="app_settings_prefer_tasksorg">העדף את Tasks.org כספק המשימות</string>
+    <string name="app_settings_sync">סנכרן</string>
     <string name="app_settings_reset_hints_success">הודעות העזרה יוצגו שוב</string>
     <string name="app_settings_reset_hints_summary">הפעל מחדש הודעות עזרה שבוטלו</string>
     <string name="app_settings_reset_hints">אפס הודעות עזרה</string>
@@ -189,6 +194,9 @@
     <string name="login_username_error">נדרש שם משתמש תקני</string>
     <string name="login_username">שם משתמש</string>
     <string name="login_title">הוסף חשבון</string>
+    <string name="permissions_tasks_org_request">נדרשות הרשאות Tasks.org</string>
+    <string name="permissions_tasks_org_details">כדי לסנכרן משימות עם רשימות המשימות הקיימות שלך, על Ciphwren לגשת ל-Tasks.org.</string>
+    <string name="permissions_tasks_org">הרשאות Tasks.org</string>
     <string name="permissions_opentasks_request">נדרשות הרשאות OpenTasks</string>
     <string name="permissions_opentasks_details">כדי לסנכרן משימות עם רשימות המשימות הקיימות שלך, על Ciphwren לגשת ל- OpenTasks.</string>
     <string name="permissions_opentasks">הרשאות OpenTasks</string>

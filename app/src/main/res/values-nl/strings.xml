@@ -169,6 +169,11 @@
     <string name="app_settings_override_proxy_on">Gebruik eigen proxy instellingen</string>
     <string name="app_settings_override_proxy">Overschrijf proxy instellingen</string>
     <string name="app_settings_connection">Connectie</string>
+    <string name="app_settings_prefer_tasksorg_snack">U zal misschien uw account moeten verwijderen en hertoevoegen om deze veranderingen door te voeren.</string>
+    <string name="app_settings_prefer_tasksorg_off">Zal taken syncen met OpenTasks indien beschikbaar</string>
+    <string name="app_settings_prefer_tasksorg_on">Zal taken syncen met Tasks.org indien beschikbaar</string>
+    <string name="app_settings_prefer_tasksorg">Verkies Tasks.org taak provider</string>
+    <string name="app_settings_sync">Sync</string>
     <string name="app_settings_notification_settings_summary">Beheer notificatiekanalen en hun instellingen</string>
     <string name="app_settings_notification_settings">Notificatie-instellingen</string>
     <string name="accounts_missing_permissions">Ontbrekende toestemmingen: %s</string>
@@ -308,6 +313,9 @@
     <string name="login_custom_server">Ciphwren Server URL</string>
     <string name="login_username_error">Geldige gebruikersnaam vereist</string>
     <string name="login_username">Gebruikersnaam</string>
+    <string name="permissions_tasks_org_request">Vraag Tasks.org permissies aan</string>
+    <string name="permissions_tasks_org_details">Om taken met uw lokale takenlijst te synchroniseren moet Ciphwren toegang hebben tot Tasks.org.</string>
+    <string name="permissions_tasks_org">Tasks.org permissies</string>
     <string name="permissions_opentasks_details">Om taken te synchroniseren met uw lokale takenlijst moet Ciphwren toegang hebben tot OpenTasks.</string>
     <string name="permissions_contacts_details">Om adresboeken met uw lokale contacten te synchroniseren moet Ciphwren toegang hebben tot uw contacten.</string>
     <string name="permissions_calendar_details">Om kalenderevenementen met uw lokale kalenders te synchroniseren moet Ciphwren toegang hebben tot uw kalenders.</string>

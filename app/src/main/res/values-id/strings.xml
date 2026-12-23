@@ -50,6 +50,9 @@
     <string name="login_username_error">Nama pengguna minimal harus 6 karakter dan hanya terdiri dari huruf, angka dan ./-/_.</string>
     <string name="login_username">Nama pengguna</string>
     <string name="login_title">Tambah akun</string>
+    <string name="permissions_tasks_org_request">Meminta izin Tasks.org</string>
+    <string name="permissions_tasks_org_details">Untuk menyinkronkan tugas dengan daftar tugas lokal Anda, Ciphwren perlu mengakses Tasks.org.</string>
+    <string name="permissions_tasks_org">Izin Tasks.org</string>
     <string name="permissions_opentasks_request">Meminta izin OpenTasks</string>
     <string name="permissions_opentasks_details">Untuk menyinkronkan tugas dengan daftar tugas lokal Anda, Ciphwren perlu mengakses OpenTasks.</string>
     <string name="permissions_opentasks">Izin OpenTasks</string>
@@ -193,6 +196,9 @@
     <string name="app_settings_distrust_system_certs_off">Sistem dan CA yang ditambahkan pengguna akan dipercaya (disarankan)</string>
     <string name="app_settings_distrust_system_certs_on">Sistem dan CA yang ditambahkan pengguna tidak akan dipercaya</string>
     <string name="app_settings_distrust_system_certs">Cabut kepercayaan sertifikat sistem</string>
+    <string name="app_settings_prefer_tasksorg_snack">Anda mungkin perlu menghapus dan menambahkan kembali akun untuk menerapkan perubahan ini.</string>
+    <string name="app_settings_prefer_tasksorg_off">Akan menyinkronkan tugas dengan OpenTasks jika tersedia</string>
+    <string name="app_settings_prefer_tasksorg_on">Akan menyinkronkan tugas dengan Tasks.org jika tersedia</string>
     <string name="app_settings_reset_hints_summary">Mengaktifkan kembali petunjuk yang ditutup sebelumnya</string>
     <string name="migrate_v2_wizard_migrate_progress_done_malformed">Mengabaikan entri cacat %d (mungkin aman untuk diabaikan).</string>
     <string name="migrate_v2_wizard_migrate_progress_done">Akun Anda telah dimigrasikan.\nPastikan semuanya disalin dengan benar, dan hapus akun yang lama setelah selesai.</string>
@@ -240,9 +246,11 @@
     <string name="app_settings_show_debug_info">Tampilkan info debug</string>
     <string name="app_settings_log_verbose_summary">Log Verbose mungkin berisi informasi privat</string>
     <string name="app_settings_show_debug_info_details">Lihat/bagikan detail perangkat lunak dan konfigurasi</string>
+    <string name="app_settings_sync">Sinkron</string>
     <string name="app_settings_reset_hints_success">Semua petunjuk akan ditampilkan lagi</string>
     <string name="migrate_v2_wizard_welcome_title">Migrasi EteSync 2.0</string>
     <string name="app_settings_force_language_default">Otomatis</string>
+    <string name="app_settings_prefer_tasksorg">Pilih Tasks.org sebagai penyedia tugas</string>
     <string name="app_settings_override_proxy_port">Port proksi HTTP</string>
     <string name="app_settings_override_proxy_host">Nama host proksi HTTP</string>
     <string name="app_settings_override_proxy_off">Gunakan pengaturan proxy default sistem</string>
