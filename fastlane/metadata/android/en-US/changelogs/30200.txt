@@ -1,0 +1,6 @@
+* New look (Material 3); the account screen shows the last sync or problem, the server and counts per collection.
+* Events, tasks and contacts show all details and a History of what changed in each version, with restore.
+* Security fingerprints also as six words.
+* Quick Settings tile and app-icon shortcuts to sync and show invitations.
+* Sync problems say what's wrong and offer a fix (Log in again, Grant permission, Retry).
+* Help for getting your tasks into Tasks.org or OpenTasks.
