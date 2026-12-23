@@ -327,9 +327,17 @@
     <string name="import_account_top_notice">Velg en konto å importere alle dens oppføringer fra.</string>
     <string name="login_encryption_enter_password">Du er innlogget som «%s». Skriv inn ditt krypteringspassord for å fortsette, eller logg ut fra sidemenyen.</string>
     <string name="login_encryption_set_new_password">Sett ditt krypteringspassord nedenfor, og forsikre deg om at det er riktig, siden det *ikke* kan gjenopprettes!</string>
+    <string name="permissions_tasks_org_request">Forespør tilgang til Tasks.org</string>
+    <string name="permissions_tasks_org_details">For å synkronisere gjøremål med din lokale gjøremålsliste, trenger Ciphwren tilgang til Tasks.org.</string>
+    <string name="permissions_tasks_org">Tasks.org-tilganger</string>
     <string name="use_native_apps_body">Ciphwren integrerer seg sømløst med Android, slik at du kan bruke eksisterende kontaktliste og kalenderprogrammer.\n\nFor mer info, sjekk ut brukerveiledningen.</string>
     <string name="use_native_apps_title">Visste du at?</string>
     <string name="tasks_not_showing">* Loggføring vises kun hvis en gjøremålstilbyder er installert.</string>
+    <string name="app_settings_prefer_tasksorg_snack">Det kan hende du må fjerne og legge til kontoen din igjen før endringene trer i effekt.</string>
+    <string name="app_settings_prefer_tasksorg_off">Synkroniserer gjøremål med OpenTasks hvis tilgjengelig</string>
+    <string name="app_settings_prefer_tasksorg_on">Synkroniserer gjøremål med Tasks.org hvis tilgjengelig</string>
+    <string name="app_settings_prefer_tasksorg">Foretrekk Tasks.org-gjøremålstilbyder</string>
+    <string name="app_settings_sync">Synkroniser</string>
     <string name="accounts_missing_permissions">Manglende tilganger: %s</string>
     <string name="sync_error_permission_denied">Tilgang nektet: %s</string>
     <string name="sync_error_generic">Kunne ikke synkronisere (%s)</string>

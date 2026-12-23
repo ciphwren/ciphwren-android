@@ -16,6 +16,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.IdRes
 import androidx.core.app.ActivityCompat
+import at.bitfire.ical4android.TaskProvider.Companion.TASK_PROVIDERS
 import at.bitfire.ical4android.TaskProvider.ProviderName
 import com.ciphwren.android.R
 import com.ciphwren.android.resource.LocalTaskList
@@ -43,10 +44,10 @@ class PermissionsActivity : BaseActivity() {
         val noContactsPermissions = ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(this, Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED
         findViewById<View>(R.id.contacts_permissions).visibility = if (noContactsPermissions) View.VISIBLE else View.GONE
 
-        // Only OpenTasks: Ciphwren doesn't sync into Tasks.org (see TaskProviderHandling.getWantedTaskSyncProvider).
         val needOpenTaskPermissions = setupPermissions(ProviderName.OpenTasks, R.id.opentasks_permissions)
+        val needTasksOrgPermissions = setupPermissions(ProviderName.TasksOrg, R.id.tasksorg_permissions)
 
-        if (!noCalendarPermissions && !noContactsPermissions && !needOpenTaskPermissions) {
+        if (!noCalendarPermissions && !noContactsPermissions && !(needOpenTaskPermissions || needTasksOrgPermissions)) {
             SyncProblemNotification.cancelPermissionProblems(this)
 
             finish()
@@ -74,12 +75,16 @@ class PermissionsActivity : BaseActivity() {
         requestPermissions.launch(ProviderName.OpenTasks.permissions)
     }
 
+    fun requestTasksOrgPermissions(v: View) {
+        requestPermissions.launch(ProviderName.TasksOrg.permissions)
+    }
+
     companion object {
         /** All runtime permissions Ciphwren uses */
         val allPermissions: Array<String>
             get() {
                 val permissions = mutableListOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR, Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
-                permissions += ProviderName.OpenTasks.permissions
+                TASK_PROVIDERS.flatMapTo(permissions) { it.permissions.toList() }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
                     permissions += Manifest.permission.POST_NOTIFICATIONS
                 return permissions.toTypedArray()
