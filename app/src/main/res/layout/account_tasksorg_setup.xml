@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The tasks section without a tasks app: install Tasks.org and connect it to this account directly.
-     With Tasks.org as the tasks app, only the connect button shows; it opens the steps. -->
+<!-- The tasks section without a tasks app: Tasks.org (recommended; until it shows Ciphwren's task lists, connected
+     to the server directly) and OpenTasks. With Tasks.org as the tasks app, only the connect button shows; it opens
+     the Tasks.org part. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -34,10 +35,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
-                android:text="@string/account_tasksorg_title"
+                android:text="@string/account_tasks_title"
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="@color/cw_text"
                 tools:ignore="UnusedAttribute" />
+
+            <TextView
+                android:id="@+id/tasksorg_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/account_tasksorg_title"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="@color/cw_text" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -47,34 +57,17 @@
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/cw_text_secondary" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/account_tasksorg_subscription"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/cw_text_secondary" />
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/install"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/install_tasksorg" />
 
             <TextView
-                android:id="@+id/steps_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="@string/account_tasksorg_steps_title"
-                android:textAppearance="?attr/textAppearanceTitleSmall"
-                android:textColor="@color/cw_text" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
                 android:text="@string/account_tasksorg_step_account"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="@color/cw_text" />
@@ -126,10 +119,49 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/account_tasksorg_one_of_two"
+                android:layout_marginTop="4dp"
+                android:text="@string/account_tasksorg_step_sync"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/cw_text" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/account_tasksorg_subscription"
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="@color/cw_text_secondary" />
+
+            <LinearLayout
+                android:id="@+id/opentasks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/account_opentasks_title"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="@color/cw_text" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/account_opentasks_text"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="@color/cw_text_secondary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/install_opentasks"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/install_opentasks" />
+            </LinearLayout>
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>

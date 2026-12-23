@@ -152,6 +152,7 @@ class AccountActivity : BaseActivity(), Refreshable {
 
         tasksOrgSetup = AccountTasksorgSetupBinding.inflate(layoutInflater, binding.tasks.notice, true)
         tasksOrgSetup.install.setOnClickListener { openAppInStore(this, TASKS_ORG_PACKAGE) }
+        tasksOrgSetup.installOpentasks.setOnClickListener { openAppInStore(this, OPENTASKS_PACKAGE) }
         tasksOrgSetup.connect.setOnClickListener {
             tasksOrgStepsOpened = !tasksOrgStepsOpened
             accountInfo?.let { showTasksOrgSetup(it) }
@@ -301,16 +302,21 @@ class AccountActivity : BaseActivity(), Refreshable {
         showSyncStatus()
     }
 
-    /** The Tasks.org offer: in full without a tasks app, behind a button with Tasks.org as the tasks app. */
+    /**
+     * Without a tasks app, the card offering Tasks.org and OpenTasks. With Tasks.org as the tasks app, only a button
+     * opening the Tasks.org part: Tasks.org doesn't show Ciphwren's task lists yet (it lists sync apps by account type).
+     */
     private fun showTasksOrgSetup(info: AccountInfo) {
         val noTasksApp = info.taskdav != null && info.taskProvider == null
         val tasksOrgUsed = info.taskdav != null && info.taskProvider == TaskProvider.ProviderName.TasksOrg
         binding.tasks.notice.visibility = if (noTasksApp || tasksOrgUsed) View.VISIBLE else View.GONE
         tasksOrgSetup.connect.visibility = if (tasksOrgUsed) View.VISIBLE else View.GONE
         tasksOrgSetup.card.visibility = if (noTasksApp || tasksOrgStepsOpened) View.VISIBLE else View.GONE
-        tasksOrgSetup.setupTitle.setText(if (noTasksApp) R.string.account_tasksorg_title else R.string.account_tasksorg_connect_title)
-        tasksOrgSetup.install.visibility = if (noTasksApp) View.VISIBLE else View.GONE
-        tasksOrgSetup.stepsTitle.visibility = if (noTasksApp) View.VISIBLE else View.GONE
+        val noTasksAppViews = if (noTasksApp) View.VISIBLE else View.GONE
+        tasksOrgSetup.setupTitle.visibility = noTasksAppViews
+        tasksOrgSetup.tasksorgTitle.visibility = noTasksAppViews
+        tasksOrgSetup.install.visibility = noTasksAppViews
+        tasksOrgSetup.opentasks.visibility = noTasksAppViews
         ViewCompat.setStateDescription(tasksOrgSetup.connect,
                 getString(if (tasksOrgStepsOpened) R.string.account_expanded else R.string.account_collapsed))
     }
