@@ -319,9 +319,6 @@
     <string name="login_encryption_set_new_password">Ustaw swoje hasło szyfrowania poniżej i upewnij się, że je zapamiętałeś, ponieważ *nie można* go odzyskać jeśli zostanie utracone!</string>
     <string name="login_username_error">Nazwa użytkownika powinna mieć co najmniej 6 znaków i składać się wyłącznie z liter, cyfr i znaków ./-/_.</string>
     <string name="login_username">Nazwa użytkownika</string>
-    <string name="permissions_tasks_org_request">Poproś o uprawnienia do Tasks.org</string>
-    <string name="permissions_tasks_org_details">Aby synchronizować zadania z lokalnymi listami zadań, Ciphwren musi mieć dostęp do Tasks.org.</string>
-    <string name="permissions_tasks_org">Uprawnienia Tasks.org</string>
     <string name="journal_item_restore_dialog_body">Pomyślnie przywrócono do poprzedniego stanu.</string>
     <string name="journal_item_restore_action">Przywróć stan</string>
     <string name="journal_item_tab_revisions">Rewizje</string>
@@ -342,11 +339,6 @@
     <string name="tasks_not_showing">* Dziennik jest wyświetlany tylko wtedy, gdy dostawca zadań jest zainstalowany.</string>
     <string name="account_click_install_tasks">Kliknij, aby zainstalować OpenTasks!</string>
     <string name="app_settings_change_notification">Pokaż powiadomienia o zmianach</string>
-    <string name="app_settings_prefer_tasksorg_snack">Być może będziesz musiał usunąć i dodać ponownie swoje konto, aby zmiany zostały zaaplikowane.</string>
-    <string name="app_settings_prefer_tasksorg_off">Zadania będą synchronizowane z OpenTasks, jeśli dostępne</string>
-    <string name="app_settings_prefer_tasksorg_on">Zadania będą synchronizowane przy pomocy Tasks.org, jeśli dostępne</string>
-    <string name="app_settings_prefer_tasksorg">Preferuj Tasks.org dla zadań</string>
-    <string name="app_settings_sync">Synchronizacja</string>
     <string name="app_settings_notification_settings_summary">Zarządzaj ustawieniami powiadomień</string>
     <string name="app_settings_notification_settings">Ustawienia powiadomień</string>
     <string name="migrate_v2_wizard_welcome_title">Migracja do EteSync 2.0</string>
