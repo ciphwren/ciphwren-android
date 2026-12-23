@@ -1,7 +1,7 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
-## Unreleased
+## Version 3.2.0
 * New look (Material 3). The account screen shows whether sync works: last sync or the last problem, the server, how many contacts, events and tasks are synced, and per collection its count, whether it is shared, and any sync problem. The sync status is kept only on the phone.
 * The account screen explains how to get your tasks on the phone: Tasks.org (recommended) or OpenTasks. Tasks.org doesn't show task lists from Ciphwren yet, so until it does the screen explains how to connect Tasks.org to your server through its own EteSync account.
 * An event, task or contact now shows all its details, and its History lists what changed in each version ("Location: Room 4 → Room 7"). Tap a version to see it or restore it; the raw text is under "Show source".
