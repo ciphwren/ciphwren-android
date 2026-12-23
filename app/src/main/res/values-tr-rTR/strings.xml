@@ -291,11 +291,6 @@
     <string name="app_settings_override_proxy_on">Özelleştirilmiş vekil ayarlarını kullan</string>
     <string name="app_settings_override_proxy">Vekil ayarlarını geçersiz kıl</string>
     <string name="app_settings_connection">Bağlantı</string>
-    <string name="app_settings_prefer_tasksorg_snack">Bu değişikliklerin geçerli olması için hesabınızı kaldırmanız ve yeniden eklemeniz gerekebilir.</string>
-    <string name="app_settings_prefer_tasksorg_off">Varsa görevleri OpenTasks ile eşzamanlayacak</string>
-    <string name="app_settings_prefer_tasksorg_on">Varsa görevleri Tasks.org ile eşzamanlayacak</string>
-    <string name="app_settings_prefer_tasksorg">Tasks.org görev sağlayıcısını tercih et</string>
-    <string name="app_settings_sync">Eşzamanla</string>
     <string name="app_settings_notification_settings_summary">Bildirim kanallarını ve ayarlarını yönetin</string>
     <string name="app_settings_notification_settings">Bildirim ayarları</string>
     <string name="accounts_missing_permissions">Eksik izinler: %s</string>

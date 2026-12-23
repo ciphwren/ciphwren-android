@@ -168,11 +168,6 @@
     <string name="app_settings_override_proxy_on">Utilizar configurações de proxy personalizadas</string>
     <string name="app_settings_override_proxy">Substituir configurações do proxy</string>
     <string name="app_settings_connection">Ligação</string>
-    <string name="app_settings_prefer_tasksorg_snack">Para que as alterações surtam efeito, poderá ter de remover e re-adicionar a sua conta.</string>
-    <string name="app_settings_prefer_tasksorg_off">Sincronizará tarefas com OpenTasks, se disponível</string>
-    <string name="app_settings_prefer_tasksorg_on">Sincronizará tarefas com Task.org, se disponível</string>
-    <string name="app_settings_prefer_tasksorg">Preferir provedor de tarefas Task.org</string>
-    <string name="app_settings_sync">Sincronizar</string>
     <string name="app_settings_reset_hints_success">Todas as sugestões serão novamente exibidas</string>
     <string name="app_settings_reset_hints_summary">Reativar sugestões previamente dispensadas</string>
     <string name="app_settings_reset_hints">Redefinir sugestões</string>

@@ -124,7 +124,6 @@
     <string name="navigation_drawer_guide">Guia do usuário</string>
     <string name="invitations_accept_reject_dialog">Gostaria de aceitar ou recusar o convite?</string>
     <string name="sync_phase_apply_local_entries">reaplicando entradas locais</string>
-    <string name="app_settings_sync">Sincronização</string>
     <string name="journal_item_restore_dialog_body">Entrada restaurada com sucesso ao estado anterior.</string>
     <string name="app_settings_log_verbose_summary">Registros verbosos podem conter informações privadas</string>
     <string name="sync_error_permissions_text">Permissões adicionais são necessárias</string>
@@ -223,7 +222,6 @@
     <string name="settings_enter_encryption_password">Digite sua senha de criptografia:</string>
     <string name="login_finish">Concluir</string>
     <string name="sync_phase_prepare_local">preparando entradas locais</string>
-    <string name="app_settings_prefer_tasksorg_off">Só sincronizará com o OpenTasks se disponível</string>
     <string name="retry">Repetir</string>
     <string name="sync_phase_journals">sincronizando diários</string>
     <string name="accounts_global_sync_enable">Ativar</string>
@@ -270,7 +268,6 @@
     <string name="sync_error_generic">Falha na sincronização (%s)</string>
     <string name="install_tasksorg">Instalar Tasks.org</string>
     <string name="trust_fingerprint_title">Verificar impressão digital de segurança</string>
-    <string name="app_settings_prefer_tasksorg">Preferir o provedor de tarefas do Tasks.org</string>
     <string name="change_encryption_password_are_you_sure">Tem certeza que quer continuar? O processo não pode ser interrompido ao meio, e pode demorar um pouco.</string>
     <string name="migrate_v2_wizard_welcome_body_extra">Certifique-se que tem uma conexão boa à internet e bateria suficiente, pois pode demorar um pouco.\nPara continuar, escolha abaixo se quer cadastrar uma conta nova do EteSync 2.0, ou se conectar com uma existente.</string>
     <string name="change_encryption_password_new_password">Nova senha de criptografia</string>
@@ -319,12 +316,10 @@
     <string name="sync_error_permission_denied">Permissão negada: %s</string>
     <string name="use_native_apps_title">Você sabia?</string>
     <string name="loading">Carregando...</string>
-    <string name="app_settings_prefer_tasksorg_on">Sincronizará tarefas com o Tasks.org se possível</string>
     <string name="create_collection_color">Configure a cor da coleção</string>
     <string name="collection_members_title">Membros</string>
     <string name="journal_item_member">Membro</string>
     <string name="import_permission_required">A permissão de ler do armazenamento é necessária para a importação.</string>
-    <string name="app_settings_prefer_tasksorg_snack">Você pode precisar remover e readicionar sua conta para que estas alterações tomem efeito.</string>
     <string name="notification_channel_sync_errors">Erros de sincronização</string>
     <string name="account_creation_failed">A criação da conta falhou</string>
     <string name="journal_item_impp">Mensageiros</string>

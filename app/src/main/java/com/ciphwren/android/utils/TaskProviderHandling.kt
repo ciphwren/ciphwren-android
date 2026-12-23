@@ -9,28 +9,19 @@ import com.ciphwren.android.AccountSettings
 import com.ciphwren.android.App
 import com.ciphwren.android.log.Logger
 import com.ciphwren.android.resource.LocalTaskList
-import com.ciphwren.android.utils.defaultSharedPreferences
 
 class TaskProviderHandling {
     companion object {
-        fun getWantedTaskSyncProvider(context: Context): TaskProvider.ProviderName? {
-            val openTasksAvailable = LocalTaskList.tasksProviderAvailable(context, TaskProvider.ProviderName.OpenTasks)
-            val tasksOrgAvailable = LocalTaskList.tasksProviderAvailable(context, TaskProvider.ProviderName.TasksOrg)
-
-            if (openTasksAvailable && tasksOrgAvailable) {
-                if (context.defaultSharedPreferences.getBoolean(App.PREFER_TASKSORG, false))
-                    return TaskProvider.ProviderName.TasksOrg
-                else
-                    return TaskProvider.ProviderName.OpenTasks
-            } else {
-                if (openTasksAvailable)
-                    return TaskProvider.ProviderName.OpenTasks
-                else if (tasksOrgAvailable)
-                    return TaskProvider.ProviderName.TasksOrg
-                else
-                    return null
-            }
-        }
+        /**
+         * The tasks app Ciphwren syncs into: OpenTasks only. Tasks.org shows task lists only of the sync apps it
+         * lists by account type (`OpenTaskProvider.SUPPORTED_TYPES`), and `com.ciphwren.android` isn't one, so lists
+         * written there stay hidden; Tasks.org users connect its own EteSync account instead.
+         */
+        fun getWantedTaskSyncProvider(context: Context): TaskProvider.ProviderName? =
+            if (LocalTaskList.tasksProviderAvailable(context, TaskProvider.ProviderName.OpenTasks))
+                TaskProvider.ProviderName.OpenTasks
+            else
+                null
 
         fun updateTaskSync(context: Context, provider: TaskProvider.ProviderName) {
             for (account in AccountManager.get(context).getAccountsByType(App.accountType)) {
