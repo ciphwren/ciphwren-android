@@ -127,9 +127,10 @@ class App : Application() {
             HintManager.setHintSeen(this, AccountsActivity.HINT_ACCOUNT_ADD, true)
         }
 
-        if (fromVersion < 30200) {
+        if (fromVersion <= 30200) {
             // 3.2.0 started keeping the sync status (last sync, counts): sync once, so the account screens show
-            // it instead of "First sync pending" for data already on the phone. Not right here: syncs requested
+            // it instead of "First sync pending" for data already on the phone. 3.2.0 itself included: its update
+            // receiver never ran (PACKAGE_REPLACED isn't delivered since Android 8). Not right here: syncs requested
             // while the system is still handling the update get cancelled.
             getSharedPreferences("app", Context.MODE_PRIVATE).edit().putBoolean(PREF_SYNC_AFTER_UPDATE, true).apply()
         }
