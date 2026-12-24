@@ -21,6 +21,7 @@ import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
+import com.ciphwren.android.App
 import com.ciphwren.android.Constants
 import com.ciphwren.android.R
 import com.ciphwren.android.ui.setup.LoginActivity
@@ -68,6 +69,9 @@ class AccountsActivity : BaseActivity(), NavigationView.OnNavigationItemSelected
         val navigationView = findViewById<View>(R.id.nav_view) as NavigationView
         navigationView.setNavigationItemSelectedListener(this)
         navigationView.itemIconTintList = null
+
+        if (savedInstanceState == null)
+            App.syncIfAskedByUpdate(applicationContext)
 
         if (savedInstanceState == null && packageName != callingPackage) {
             val ft = supportFragmentManager.beginTransaction()

@@ -1,6 +1,9 @@
 # Changelog
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
+## Unreleased
+* After updating, the app syncs once when it is first opened, so the account screen shows the last sync and the counts instead of "First sync pending".
+
 ## Version 3.2.0
 * New look (Material 3). The account screen shows whether sync works: last sync or the last problem, the server, how many contacts, events and tasks are synced, and per collection its count, whether it is shared, and any sync problem. The sync status is kept only on the phone.
 * The account screen explains how to get your tasks on the phone: Tasks.org (recommended) or OpenTasks. Tasks.org doesn't show task lists from Ciphwren yet, so until it does the screen explains how to connect Tasks.org to your server through its own EteSync account.
