@@ -27,6 +27,7 @@ import com.ciphwren.android.log.Logger
 import com.ciphwren.android.model.*
 import com.ciphwren.android.resource.LocalAddressBook
 import com.ciphwren.android.resource.LocalCalendar
+import com.ciphwren.android.syncadapter.requestSync
 import com.ciphwren.android.ui.AccountsActivity
 import com.ciphwren.android.utils.HintManager
 import com.ciphwren.android.utils.LanguageUtils
@@ -126,6 +127,13 @@ class App : Application() {
             HintManager.setHintSeen(this, AccountsActivity.HINT_ACCOUNT_ADD, true)
         }
 
+        if (fromVersion < 30200) {
+            // 3.2.0 started keeping the sync status (last sync, counts): sync once, so the account screens show
+            // it instead of "First sync pending" for data already on the phone. Not right here: syncs requested
+            // while the system is still handling the update get cancelled.
+            getSharedPreferences("app", Context.MODE_PRIVATE).edit().putBoolean(PREF_SYNC_AFTER_UPDATE, true).apply()
+        }
+
     }
 
     class AppUpdatedReceiver : BroadcastReceiver() {
@@ -180,6 +188,17 @@ class App : Application() {
         // update from previous account settings
 
         private val PREF_VERSION = "version"
+        private const val PREF_SYNC_AFTER_UPDATE = "syncAfterUpdate"
+
+        /** Syncs all accounts once if the last update asked for it (see [update]); called when the app is opened. */
+        fun syncIfAskedByUpdate(context: Context) {
+            val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(PREF_SYNC_AFTER_UPDATE, false))
+                return
+            prefs.edit().remove(PREF_SYNC_AFTER_UPDATE).apply()
+            for (account in AccountManager.get(context).getAccountsByType(accountType))
+                requestSync(context, account)
+        }
 
     }
 }
