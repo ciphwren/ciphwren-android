@@ -2,6 +2,7 @@
 *NOTE:* may be removed in the future in favor of the fastlane changelog.
 
 ## Unreleased
+* Require Android 8.0 or newer.
 * After updating, the app syncs once when it is first opened, so the account screen shows the last sync and the counts instead of "First sync pending".
 
 ## Version 3.2.0

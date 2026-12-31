@@ -190,12 +190,6 @@ class LocalGroup : AndroidGroup, LocalAddress {
             } ?: Constants.log.warning("Group member not found: $memberId")
         }
 
-        if (LocalContact.HASH_HACK)
-        // workaround for Android 7 which sets DIRTY flag when only meta-data is changed
-            changeContactIDs
-                    .map { addressBook.findContactByID(it) }
-                    .forEach { it.updateHashCode(batch) }
-
         // remove pending memberships
         batch.enqueue(BatchOperation.CpoBuilder.newUpdate(addressBook.syncAdapterURI(ContentUris.withAppendedId(Groups.CONTENT_URI, id)))
                         .withValue(COLUMN_PENDING_MEMBERS, null)

@@ -9,7 +9,6 @@
 package com.ciphwren.android.utils
 
 import android.Manifest
-import android.annotation.TargetApi
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationChannelGroup
@@ -23,7 +22,6 @@ import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.ciphwren.android.App
 import com.ciphwren.android.R
 import com.ciphwren.android.log.Logger
 
@@ -49,39 +47,31 @@ object NotificationUtils {
 
 
     fun createChannels(context: Context) {
-        @TargetApi(Build.VERSION_CODES.O)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-            nm.createNotificationChannelGroup(NotificationChannelGroup(CHANNEL_SYNC, context.getString(R.string.notification_channel_sync)))
+        nm.createNotificationChannelGroup(NotificationChannelGroup(CHANNEL_SYNC, context.getString(R.string.notification_channel_sync)))
 
-            nm.createNotificationChannels(listOf(
-                    NotificationChannel(CHANNEL_DEBUG, context.getString(R.string.notification_channel_debugging), NotificationManager.IMPORTANCE_HIGH),
-                    NotificationChannel(CHANNEL_GENERAL, context.getString(R.string.notification_channel_general), NotificationManager.IMPORTANCE_DEFAULT),
+        nm.createNotificationChannels(listOf(
+                NotificationChannel(CHANNEL_DEBUG, context.getString(R.string.notification_channel_debugging), NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CHANNEL_GENERAL, context.getString(R.string.notification_channel_general), NotificationManager.IMPORTANCE_DEFAULT),
 
-                    NotificationChannel(CHANNEL_SYNC_ERRORS, context.getString(R.string.notification_channel_sync_errors), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                        description = context.getString(R.string.notification_channel_sync_errors_desc)
-                        group = CHANNEL_SYNC
-                    },
-                    NotificationChannel(CHANNEL_SYNC_WARNINGS, context.getString(R.string.notification_channel_sync_warnings), NotificationManager.IMPORTANCE_LOW).apply {
-                        description = context.getString(R.string.notification_channel_sync_warnings_desc)
-                        group = CHANNEL_SYNC
-                    },
-                    NotificationChannel(CHANNEL_SYNC_STATUS, context.getString(R.string.notification_channel_sync_status), NotificationManager.IMPORTANCE_LOW).apply {
-                        description = context.getString(R.string.notification_channel_sync_status_desc)
-                        group = CHANNEL_SYNC
-                    }
-            ))
-        }
+                NotificationChannel(CHANNEL_SYNC_ERRORS, context.getString(R.string.notification_channel_sync_errors), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = context.getString(R.string.notification_channel_sync_errors_desc)
+                    group = CHANNEL_SYNC
+                },
+                NotificationChannel(CHANNEL_SYNC_WARNINGS, context.getString(R.string.notification_channel_sync_warnings), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = context.getString(R.string.notification_channel_sync_warnings_desc)
+                    group = CHANNEL_SYNC
+                },
+                NotificationChannel(CHANNEL_SYNC_STATUS, context.getString(R.string.notification_channel_sync_status), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = context.getString(R.string.notification_channel_sync_status_desc)
+                    group = CHANNEL_SYNC
+                }
+        ))
     }
 
     fun newBuilder(context: Context, channel: String): NotificationCompat.Builder {
-        val builder = NotificationCompat.Builder(context, channel)
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N)
-            builder.setLargeIcon(App.getLauncherBitmap(context))
-
-        return builder
+        return NotificationCompat.Builder(context, channel)
     }
 
     /** Shows a notification about what a sync did (not a problem) that opens [intent] and goes away when tapped. */
