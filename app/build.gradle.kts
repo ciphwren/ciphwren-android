@@ -70,7 +70,7 @@ android {
     defaultConfig {
         applicationId = "com.ciphwren.android"
 
-        minSdk = 23
+        minSdk = 26
         targetSdk = 36
 
         versionCode = 30200

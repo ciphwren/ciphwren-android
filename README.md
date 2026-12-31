@@ -49,7 +49,7 @@ Ciphwren is licensed under the [GPLv3 License](LICENSE).
 
 # Upgrading to 3.0
 
-This fork supports Etebase accounts only and requires Android 6.0 (API 23) or newer.
+This fork supports Etebase accounts only and requires Android 8.0 (API 26) or newer.
 EteSync 1.0 accounts can no longer sync. Before upgrading, export legacy contacts,
 calendars, and tasks with the previous client. Existing legacy databases are not
 deleted automatically. Removing an Android account can remove its local synced

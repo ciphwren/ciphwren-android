@@ -9,7 +9,6 @@
 package com.ciphwren.android.ui
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.*
@@ -78,15 +77,12 @@ class AppSettingsActivity : BaseActivity() {
             }
 
             findPreference<Preference>("notification_settings")!!.apply {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                    onPreferenceClickListener = Preference.OnPreferenceClickListener {
-                        startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                            putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
-                        })
-                        false
-                    }
-                else
-                    isVisible = false
+                onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                    startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                        putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    })
+                    false
+                }
             }
 
             prefResetHints = findPreference("reset_hints")!!

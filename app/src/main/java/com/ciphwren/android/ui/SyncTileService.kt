@@ -18,7 +18,6 @@ import android.os.Handler
 import android.os.Looper
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import androidx.annotation.RequiresApi
 import com.ciphwren.android.App
 import com.ciphwren.android.R
 import com.ciphwren.android.syncadapter.isSyncActive
@@ -32,7 +31,6 @@ import com.ciphwren.android.ui.setup.LoginActivity
  * Quick Settings tile: a tap syncs all accounts (or opens the login screen if there is none), the
  * subtitle tells how the last sync went. A long press opens the app (QS_TILE_PREFERENCES on AccountsActivity).
  */
-@RequiresApi(Build.VERSION_CODES.N)
 class SyncTileService : TileService() {
 
     private val handler = Handler(Looper.getMainLooper())
