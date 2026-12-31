@@ -135,6 +135,10 @@ class AboutActivity : BaseActivity() {
 
         private val components = arrayOf(ComponentInfo(
                 App.appName, BuildConfig.VERSION_NAME, "${Constants.websiteUri}\n${Constants.sourceCodeUri}",
+                "Ciphwren contributors",
+                R.string.about_license_info_no_warranty, "gpl-3.0-standalone.html"
+        ), ComponentInfo(
+                "EteSync for Android", "(forked from)", "https://github.com/etesync/android",
                 "Tom Hacohen",
                 R.string.about_license_info_no_warranty, "gpl-3.0-standalone.html"
         ), ComponentInfo(
