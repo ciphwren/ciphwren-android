@@ -78,7 +78,7 @@ data class ContactDetails(
                 addresses = contact.addresses.mapNotNull { labeled(it, addressText(it.property), it.property.types) },
                 websites = contact.urls.mapNotNull {
                     it.property.value.orNullIfBlank()?.let { url ->
-                        Labeled(url, it.label.orNullIfBlank(), listOfNotNull(it.property.type?.lowercase()))
+                        Labeled(url, it.label.orNullIfBlank(), listOfNotNull(it.property.type?.value?.lowercase()))
                     }
                 },
                 messengers = contact.impps.mapNotNull {
